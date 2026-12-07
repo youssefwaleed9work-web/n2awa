@@ -1,0 +1,118 @@
+// Typed fallback catalogue. The live catalogue is the Firestore `products` collection
+// (see lib/catalog.ts); this file is used when Firestore can't be read, and by scripts/seed-products.mjs.
+// NOTE: keep this file free of non-erasable TypeScript (enums etc.) — the seed script runs it with Node's type stripping.
+
+export type Size = { label: string; price: number };
+export type Spec = { k: string; v: string };
+
+/** Shape of a document in the Firestore `products` collection. */
+export type ProductDoc = {
+  id: string; nameAr: string; nameLatin: string;
+  short: string; lead: string; notes: string;
+  specsR: Spec[]; specsL: Spec[];
+  cardImage: string; detailImage: string; // paths under /images/products
+  sizes: Size[]; order: number; available: boolean;
+};
+
+/** What the site components use. */
+export type Product = {
+  id: string; latin: string; name: string; delay: string;
+  img: string; cut: string; alt: string; cutAlt: string;
+  short: string; lead: string; notes: string; sizes: Size[];
+  specsR: Spec[]; specsL: Spec[];
+};
+
+const DELAYS = ["0s", "-3.5s", "-1.2s", "-5s", "-2.4s", "-4.4s", "-6s", "-1.8s", "-3s", "-5.6s"];
+
+export function fromDoc(d: ProductDoc, index: number): Product {
+  return {
+    id: d.id, name: d.nameAr, latin: d.nameLatin, delay: DELAYS[index % DELAYS.length],
+    img: d.cardImage, cut: d.detailImage || d.cardImage, alt: d.nameAr, cutAlt: d.nameAr,
+    short: d.short, lead: d.lead, notes: d.notes, sizes: d.sizes,
+    specsR: d.specsR ?? [], specsL: d.specsL ?? [],
+  };
+}
+
+export function toDoc(p: Product, order: number): ProductDoc {
+  return {
+    id: p.id, nameAr: p.name, nameLatin: p.latin, short: p.short, lead: p.lead, notes: p.notes,
+    specsR: p.specsR, specsL: p.specsL, cardImage: p.img, detailImage: p.cut,
+    sizes: p.sizes, order, available: true,
+  };
+}
+
+const P = "/images/products/";
+
+export const FALLBACK_PRODUCTS: Product[] = [
+  {
+    id: "wadi", latin: "WADI", name: "وادي", delay: "0s",
+    img: P + "wadi.jpg", cut: P + "saidi-cut.jpg",
+    alt: "وادي", cutAlt: "بلحة وادي مقسومة نصين",
+    short: "البلح البلدي بطعمه الأصيل وقوامه المتماسك.",
+    lead: "البلح اللي اتربينا عليه. نص جاف، قوامه متماسك وطعمه حلو بلدي أصيل، من نخل الصعيد.",
+    notes: "نص جاف  ·  حلو بلدي  ·  حجم متوسط",
+    specsR: [{ k: "القوام", v: "نص جاف" }, { k: "الطعم", v: "حلو بلدي أصيل" }, { k: "الحجم", v: "متوسط" }],
+    specsL: [{ k: "المصدر", v: "مختار بعناية" }, { k: "الأوزان", v: "نص كيلو · كيلو · ٢ كيلو" }, { k: "الحفظ", v: "مكان جاف وبارد" }],
+    sizes: [
+      { label: "٤٥٠ جم (علبة خشب)", price: 94 },
+      { label: "٧٠٠ جم", price: 44 },
+      { label: "٨٠٠ جم", price: 49 },
+      { label: "٩٠٠ جم (علبة خشب)", price: 139 },
+      { label: "١٢٠٠ جم (علبة معدن)", price: 184 },
+    ],
+  },
+  {
+    id: "medjool", latin: "MEDJOOL", name: "مجدول", delay: "-3.5s",
+    img: P + "medjool.jpg", cut: P + "medjool-cut.jpg",
+    alt: "مجدول", cutAlt: "بلحة مجدول مقسومة نصين",
+    short: "حبة كبيرة وطرية، وطعمها فيه لمسة كراميل.",
+    lead: "ملك التمور. حبة كبيرة لحمها طري وكتير، وطعمها غني فيه لمسة كراميل، ومتفرزة حبة حبة.",
+    notes: "طري جدًا  ·  كراميل غني  ·  حجم جامبو",
+    specsR: [{ k: "القوام", v: "طري جدًا" }, { k: "الطعم", v: "كراميل غني" }, { k: "الحجم", v: "كبير (جامبو)" }],
+    specsL: [{ k: "المصدر", v: "مختار بعناية" }, { k: "الأوزان", v: "نص كيلو · كيلو · ٢ كيلو" }, { k: "الحفظ", v: "مكان بارد أو التلاجة" }],
+    sizes: [{ label: "علبة ١ كيلو", price: 444 }],
+  },
+  {
+    id: "almond", latin: "STUFFED ALMOND", name: "محشو لوز", delay: "-1.2s",
+    img: P + "stuffed-almond.jpg", cut: P + "stuffed-almond.jpg",
+    alt: "محشو لوز", cutAlt: "محشو لوز",
+    short: "تمر درجة أولى محشي لوز كامل.",
+    lead: "تمر درجة أولى نص جاف، كل حبة متشالت نواتها واتحشيت بلوزة كاملة. حلاوة التمر مع قرمشة اللوز.",
+    notes: "محشي لوز  ·  ١٧ قطعة  ·  درجة أولى",
+    specsR: [], specsL: [],
+    sizes: [{ label: "علبة ٦٠٠ جم · ١٧ قطعة", price: 94 }],
+  },
+  {
+    id: "cashew", latin: "STUFFED CASHEW", name: "محشو كاجو", delay: "-5s",
+    img: P + "stuffed-cashew.jpg", cut: P + "stuffed-cashew.jpg",
+    alt: "محشو كاجو", cutAlt: "محشو كاجو",
+    short: "تمر درجة أولى محشي كاجو كامل.",
+    lead: "نفس التمر درجة أولى، بس محشي كاجو كامل. طعم أنعم وأدسم، وأكتر واحد بيتطلب في الهدايا.",
+    notes: "محشي كاجو  ·  ١٧ قطعة  ·  درجة أولى",
+    specsR: [], specsL: [],
+    sizes: [{ label: "علبة ٦٠٠ جم · ١٧ قطعة", price: 159 }],
+  },
+  {
+    id: "mix", latin: "STUFFED MIX", name: "محشو ميكس", delay: "-2.4s",
+    img: P + "stuffed-mix.jpg", cut: P + "stuffed-mix.jpg",
+    alt: "محشو ميكس", cutAlt: "محشو ميكس",
+    short: "نص لوز ونص كاجو في نفس العلبة.",
+    lead: "علبة فيها الاتنين: حبات محشية لوز وحبات محشية كاجو. أحلى اختيار لو مش عارف تفضّل إيه.",
+    notes: "لوز + كاجو  ·  ١٧ قطعة  ·  درجة أولى",
+    specsR: [], specsL: [],
+    sizes: [{ label: "علبة ٦٠٠ جم · ١٧ قطعة", price: 119 }],
+  },
+  {
+    id: "ajwa", latin: "AJWA", name: "عجوي مفروم", delay: "-4.4s",
+    img: P + "ajwa-paste.jpg", cut: P + "ajwa-paste.jpg",
+    alt: "عجوي مفروم", cutAlt: "عجوي مفروم",
+    short: "عجينة تمر خالية من النوى، جاهزة للحشو.",
+    lead: "تمر خالي النوى ومفروم ناعم، جاهز على طول للمعمول والكحك والحلويات، من غير أي تحضير.",
+    notes: "خالي النوى  ·  مفروم ناعم  ·  ٤٠٠ جم",
+    specsR: [], specsL: [],
+    sizes: [{ label: "علبة ٤٠٠ جم", price: 34 }],
+  },
+];
+
+export const SHIPPING = 60;
+export const FREE_SHIPPING_FROM = 1000;

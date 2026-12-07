@@ -1,0 +1,262 @@
+/* =====================================================================================================================
+   /admin — an internal tool: dashboard clarity, carrying only the wordmark and the brand green.
+   Layout: fixed 248px sidebar on the right (RTL) → top bar on ≤980px. Orders / enquiries are one <table> each
+   (table-layout: fixed + <colgroup> widths, so the header and the body share one grid) → stacked cards on ≤1260px.
+   ===================================================================================================================== */
+
+.ad{--ink:#1F2A24;--muted:#6A6F68;--line:#E6E3DC;--hair:#EFEDE7;--field:#E0DDD5;--green:#1F3B2D;--gold:#D4B98A;
+  min-height:100vh;background:#F6F5F2;color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",sans-serif;font-size:14px;line-height:1.5}
+.ad *,.ad *::before,.ad *::after{box-sizing:border-box}
+.ad a{color:inherit;text-decoration:none}.ad a:hover{color:inherit}
+.ad button,.ad input,.ad select,.ad textarea{font-family:inherit;font-size:inherit;color:inherit}
+.ad input:focus{border-bottom-color:var(--field)}
+.ad :focus-visible{outline:2px solid #4A6FA5;outline-offset:2px}
+.adSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.adMuted{color:var(--muted)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+
+/* ---------------- shell ---------------- */
+.adSide{position:fixed;top:0;right:0;bottom:0;z-index:30;width:248px;background:var(--green);color:#C9D2CB;display:flex;flex-direction:column;overflow-y:auto}
+.adBrand{display:block;padding:28px;font-family:Amiri,serif;font-weight:700;font-size:26px;line-height:1;color:var(--gold)!important}
+.adNav{display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.adNavItem{position:relative;display:flex;align-items:center;gap:12px;height:44px;padding:0 24px;font-size:14.5px;color:#C9D2CB!important;transition:background .15s,color .15s}
+.adNavItem:hover{background:rgba(245,240,230,.07);color:#F5F0E6!important}
+.adNavItem.on{color:#F5F0E6!important;background:rgba(245,240,230,.07)}
+.adNavItem.on::before{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:var(--gold)}
+.adNavItem svg{flex:none;opacity:.85}
+.adNavItem .t{flex:1;min-width:0;white-space:nowrap}
+.adNavItem .badge{flex:none;min-width:24px;height:20px;padding:0 7px;border-radius:999px;background:rgba(245,240,230,.1);font-size:12px;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.adSideEnd{margin-top:auto;padding:20px 24px 24px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-top:1px solid rgba(245,240,230,.08)}
+.adEmail{max-width:100%;font-size:12.5px;color:#F5F0E6;opacity:.55;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adOut{appearance:none;cursor:pointer;padding:6px 0;border:0;background:none;color:#C9D2CB;font-size:14px}
+.adOut:hover{color:#F5F0E6}
+
+.adMain{margin-right:248px;padding:28px 32px;min-width:0}
+.adPageHead{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.adPageHead h1{margin:0;font-size:24px;font-weight:700;line-height:1.25;white-space:nowrap}
+.adCount{font-size:14px;color:var(--muted)}
+
+/* ---------------- toolbar ---------------- */
+.adTools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.adSearch{position:relative;flex:1 1 260px;min-width:0}
+.adSearch svg{position:absolute;top:50%;right:13px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.adSearch input{width:100%;height:42px;padding:0 40px 0 12px;border:1px solid var(--field);border-radius:10px;background:#fff;outline:none}
+.adSearch input:focus{border-color:#A9B0AA}
+.adSeg{display:flex;flex-wrap:wrap;gap:6px}
+.adFilter{appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--field);border-radius:999px;background:#fff;font-size:13px;white-space:nowrap}
+.adFilter:hover{border-color:#C9C5BB}
+.adFilter.on{background:var(--green);border-color:var(--green);color:#fff}
+.adFilter .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.adFilter.on .n{color:rgba(255,255,255,.7)}
+.adBtn{appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:500;white-space:nowrap}
+.adBtn:hover{border-color:#C9C5BB}
+.adBtn:disabled{opacity:.6;cursor:wait}
+.adBtn.primary{background:var(--green);border-color:var(--green);color:#fff!important}
+
+/* icon buttons (+ CSS tooltips) */
+.adIcon{appearance:none;cursor:pointer;position:relative;flex:none;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;color:#4F554F!important;transition:background .15s,color .15s,border-color .15s}
+.adIcon:hover{background:#F3F1EC;color:var(--ink)!important}
+.adIcon.ok{color:#2E6B4A!important;border-color:#BFD8C9;background:#EEF6F1}
+.adIcon.lg{width:42px;height:42px;border-radius:10px;border-color:var(--field)}
+.adIcon:disabled{cursor:wait}
+.adIcon.spin svg{animation:adSpin .9s linear infinite}
+@keyframes adSpin{to{transform:rotate(-360deg)}}
+.adChev svg{transition:transform .2s}
+.adChev.open svg{transform:rotate(180deg)}
+[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%) translateY(3px);z-index:5;
+  padding:4px 8px;border-radius:6px;background:#1F2A24;color:#fff;font-size:12px;font-weight:500;line-height:1.4;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .12s,transform .12s}
+[data-tip]:hover::after,[data-tip]:focus-visible::after{opacity:1;transform:translateX(-50%)}
+.adActs{display:flex;align-items:center;gap:6px}
+
+/* ---------------- the table ---------------- */
+.adSurface{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto}
+/* table mode: the main column is exactly one viewport tall and the table surface is the scroll container, so the sticky
+   header stays in view and the page itself never scrolls behind it */
+@media (min-width: 1261px){
+  .adMain.dash{height:100vh;display:flex;flex-direction:column}
+  .adPageHead,.adTools,.adError{flex:none}
+  .adSurface{flex:0 1 auto;min-height:0}
+}
+.adTable{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.adTable > thead > tr > th{position:sticky;top:0;z-index:2;height:44px;padding:0 12px;background:#fff;border-bottom:1px solid var(--field);
+  text-align:right;font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.3px;white-space:nowrap}
+.adTable > tbody > tr > td{padding-top:10px;padding-bottom:10px;padding-left:12px;padding-right:12px;vertical-align:middle}
+.adR > td{height:68px;border-bottom:1px solid var(--hair)}
+.adR{cursor:pointer;transition:background .12s}
+.adR:hover,.adR.open{background:#FAF9F6}
+.adTable > tbody > tr:last-child > td{border-bottom:0}
+.adTable col.w-ref{width:120px}.adTable col.w-cust{width:200px}.adTable col.w-addr{width:200px}.adTable col.w-total{width:120px}
+.adTable col.w-status{width:140px}.adTable col.w-acts4{width:172px}.adTable col.w-acts3{width:134px}
+.adTable col.w-type{width:96px}.adTable col.w-org{width:170px}.adTable col.w-logo{width:88px}.adTable col.w-date{width:120px}
+
+.adR td > span,.adR td > a{display:block}
+.adRef{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.3px;text-align:right}
+.adWhen{font-size:12.5px;color:var(--muted);cursor:help;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adName{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adPhone{font-size:13.5px;color:var(--muted)!important;width:fit-content;font-variant-numeric:tabular-nums}
+.adPhone:hover{color:var(--ink)!important;text-decoration:underline}
+.adLine,.adStreet,.adEllip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adLine{font-size:13.5px}
+.adMoreChip{display:inline-block!important;margin-top:3px;padding:0 7px;border-radius:999px;background:#F0EEE8;color:var(--muted);font-size:11.5px;line-height:18px}
+.adGov{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adStreet{font-size:13px;color:var(--muted)}
+.adAmt{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.adShip{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* status chip + menu */
+.adStatus{position:relative;display:inline-block}
+.adChip{appearance:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px 0 10px;border:0;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.adChip .car{display:inline-flex;opacity:.6}.adChip .car svg{width:12px;height:12px}
+.adChip:disabled{cursor:wait;opacity:.75}
+.adSaved{position:absolute;top:calc(100% + 3px);right:2px;font-size:12px;font-weight:600;color:#2E6B4A;white-space:nowrap;animation:adFlash 1.5s ease both}
+@keyframes adFlash{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
+.adErrSm{position:absolute;top:calc(100% + 3px);right:2px;max-width:220px;font-size:12px;color:#8A2E1F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adMenu{position:fixed;z-index:60;min-width:168px;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 34px -12px rgba(31,42,36,.35)}
+.adMenu button{appearance:none;cursor:pointer;width:100%;display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;border:0;border-radius:7px;background:none;text-align:right;font-size:13.5px}
+.adMenu button:hover,.adMenu button:focus-visible{background:#F3F1EC;outline:none}
+.adMenu button[aria-checked="true"]{font-weight:700}
+
+/* enquiry bits */
+.adType{display:inline-flex!important;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;width:fit-content}
+.adType.bulk{background:#4A6FA524;color:#2F4F80}.adType.corp{background:#B8912F24;color:#7A5E1C}
+.adThumb{appearance:none;cursor:zoom-in;width:56px;height:56px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;display:flex!important;align-items:center;justify-content:center}
+.adThumb img{width:100%;height:100%;object-fit:contain;display:block}
+.adThumb.file{cursor:pointer;font-size:11px;font-weight:700;color:var(--muted)!important;background:#FAFAF8}
+.adNoLogo{font-size:12.5px;color:var(--muted)}
+
+/* expanded row */
+.adX > td{padding:22px!important;background:#FBFAF8;box-shadow:inset 0 1px 0 var(--hair);border-bottom:1px solid var(--hair);cursor:auto}
+.adXGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.adXGrid h3{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.3px}
+.adXGrid dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px}
+.adXGrid dt{color:var(--muted);font-size:13px}
+.adXGrid dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.adXGrid dd a{text-decoration:underline;text-underline-offset:3px}
+.adHist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.adHist li{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.adMini{width:100%;border-collapse:collapse;font-size:13px}
+.adMini th{padding:0 0 6px;text-align:right;font-weight:600;color:var(--muted);font-size:12px;border-bottom:1px solid var(--line)}
+.adMini td{padding:7px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+.adMini th:not(:first-child),.adMini td:not(:first-child){padding-right:10px}
+.adMini td:nth-child(n+3){font-variant-numeric:tabular-nums;white-space:nowrap}
+.adSums{margin-top:10px;display:flex;flex-direction:column;gap:4px;font-variant-numeric:tabular-nums}
+.adSums div{display:flex;justify-content:space-between;gap:12px}
+.adSums div span:first-child{color:var(--muted)}
+.adSums .tot{margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
+.adSums .tot span:first-child{color:var(--ink)}
+
+/* states */
+.adSkelRow{cursor:default}.adSkelRow:hover{background:none}
+.adSkel{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,#F1EFEA 0%,#E7E4DD 40%,#F1EFEA 80%) 0 0/200% 100%;animation:adShim 1.3s linear infinite}
+@keyframes adShim{to{background-position:-200% 0}}
+.adEmptyRow > td{padding:0!important}
+.adEmpty{padding:64px 20px;text-align:center;color:var(--muted);font-size:15px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.adError{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:14px 16px;background:#FBEDEA;border:1px solid #F0CFC7;border-radius:12px;color:#8A2E1F}
+.adError span{overflow-wrap:anywhere}
+
+/* lightbox */
+.adBox{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(18,26,22,.72)}
+.adBoxIn{max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:12px;padding:16px}
+.adBoxIn img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;display:block;margin:0 auto}
+.adBoxBar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.adBoxBar > span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion: reduce){.adSkel,.adIcon.spin svg{animation:none}.adSaved{animation:none}}
+
+/* ---------------- responsive ---------------- */
+/* 1261–1366: tighter fixed columns so «المنتجات» / «التفاصيل» keep room beside a 248px sidebar */
+@media (max-width: 1366px){
+  .adTable col.w-ref{width:100px}.adTable col.w-cust{width:150px}.adTable col.w-addr{width:150px}.adTable col.w-total{width:108px}
+  .adTable col.w-status{width:130px}.adTable col.w-acts4{width:166px}.adTable col.w-org{width:140px}.adTable col.w-date{width:104px}
+  .adTable > thead > tr > th,.adTable > tbody > tr > td{padding-left:10px;padding-right:10px}
+}
+@media (max-width: 900px){.adXGrid{grid-template-columns:minmax(0,1fr);gap:22px}}
+
+/* ≤1260: rows become cards (a wrapping row of labelled fields; status + actions on their own bottom line) */
+@media (max-width: 1260px){
+  .adSurface{overflow:visible;background:none;border:0;border-radius:0}
+  .adTable,.adTable > tbody{display:block}
+  .adTable > thead,.adTable > colgroup{display:none}
+  .adTable > tbody{display:flex;flex-direction:column;gap:12px}
+  .adTable > tbody > tr{display:flex;flex-wrap:wrap;gap:14px 20px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .adTable > tbody > tr > td{display:block;height:auto;padding:0!important;border:0!important;min-width:0;flex:1 1 180px}
+  .adR > td[data-label]::before{content:attr(data-label);display:block;margin-bottom:3px;font-size:12px;font-weight:600;color:var(--muted)}
+  .adR > td.c-status{order:98;flex:1 1 calc(100% - 172px);align-self:center;padding-top:12px!important;border-top:1px solid var(--hair)!important}
+  .adR > td.c-acts{order:99;flex:0 0 auto;align-self:center;padding-top:12px!important;border-top:1px solid var(--hair)!important}
+  .adR > td.c-status::before{display:none!important}
+  .adR.open{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .adX{margin-top:-13px}
+  .adTable > tbody > tr.adX > td{flex-basis:100%!important;padding:18px 16px!important}
+  .adTable > tbody > tr.adX{padding:0;border-top-left-radius:0;border-top-right-radius:0;overflow:hidden}
+  .adEmptyRow{padding:0!important}
+  .adEmptyRow > td{flex-basis:100%!important}
+  .adSkelRow > td{flex-basis:100%!important}
+  .adSaved,.adErrSm{position:static;display:block;margin-top:4px}
+}
+
+/* ≤980: the sidebar becomes a top bar with horizontal tabs */
+@media (max-width: 980px){
+  .adSide{position:sticky;bottom:auto;width:auto;flex-direction:row;flex-wrap:wrap;align-items:center;overflow:visible}
+  .adBrand{padding:16px 20px;font-size:24px}
+  .adNav{order:3;flex:1 1 100%;flex-direction:row;gap:0;padding:0;border-top:1px solid rgba(245,240,230,.08)}
+  .adNavItem{flex:1;justify-content:center;gap:8px;padding:0 8px;height:46px;font-size:13.5px}
+  .adNavItem .t{flex:none}
+  .adNavItem.on::before{top:auto;left:0;right:0;bottom:0;width:auto;height:2px}
+  .adSideEnd{margin:0 0 0 0;margin-inline-start:auto;flex-direction:row;align-items:center;padding:0 20px;border:0}
+  .adEmail{display:none}
+  .adMain{margin-right:0;padding:22px 20px}
+}
+
+/* ≤760: one field per line */
+@media (max-width: 760px){
+  .adNavItem svg{display:none}
+  .adNavItem{font-size:13px;gap:6px}
+  .adMain{padding:18px 14px}
+  .adPageHead h1{font-size:21px}
+  .adTable > tbody > tr > td{flex-basis:100%}
+  .adR > td.c-status{flex-basis:calc(100% - 172px)}
+  .adXGrid dl{grid-template-columns:96px minmax(0,1fr)}
+  .adMini{font-size:12.5px}
+}
+
+/* =====================================================================================================================
+   Invoice (/admin/orders/[id]/invoice) — an A4 sheet on screen, pure black on white in print
+   ===================================================================================================================== */
+.inv{min-height:100vh;padding:32px 16px 48px;background:#ECEAE5}
+.invBar{max-width:210mm;margin:0 auto 14px;display:flex;justify-content:flex-start;gap:8px}
+.invSheet{max-width:210mm;min-height:297mm;margin:0 auto;padding:18mm 16mm;background:#fff;color:#111;box-shadow:0 10px 40px -18px rgba(0,0,0,.35);font-size:13.5px;line-height:1.6}
+.invHead{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:18px;border-bottom:2px solid #111}
+.invMark{font-family:Amiri,serif;font-weight:700;font-size:34px;line-height:1;color:#1F3B2D}
+.invMarkSub{margin-top:8px;font-size:12px;color:#555}
+.invTitle{text-align:left}
+.invTitle h1{margin:0;font-size:26px;font-weight:700;line-height:1.1}
+.invTitle .no{margin-top:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;font-weight:700;direction:ltr}
+.invTitle .date{margin-top:2px;font-size:12.5px;color:#555}
+.invCust{margin:22px 0}
+.invCust dl{margin:0;display:grid;grid-template-columns:110px 1fr;gap:4px 12px}
+.invCust h2{margin:0 0 8px;font-size:13px;font-weight:700;color:#555}
+.invCust dt{color:#555}.invCust dd{margin:0}
+.invItems{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.invItems th{padding:8px 6px;text-align:right;font-size:12.5px;font-weight:700;border-top:1px solid #111;border-bottom:1px solid #111;background:#F4F3F0}
+.invItems td{padding:9px 6px;border-bottom:1px solid #DDD;vertical-align:top}
+.invItems th:nth-child(n+3),.invItems td:nth-child(n+3){text-align:left;white-space:nowrap}
+.invSums{margin:14px 0 0 auto;width:min(300px,100%);font-variant-numeric:tabular-nums}
+.invSums div{display:flex;justify-content:space-between;padding:5px 6px}
+.invSums .tot{margin-top:4px;padding:9px 6px;border-top:2px solid #111;border-bottom:2px solid #111;font-size:16px;font-weight:700}
+.invPay{margin-top:22px;font-weight:600}
+.invFoot{margin-top:36px;padding-top:14px;border-top:1px solid #CCC;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;font-size:12.5px;color:#444}
+.invFoot .thanks{width:100%;margin-top:6px;font-family:Amiri,serif;font-size:18px;color:#111}
+.invMissing{max-width:520px;margin:80px auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff!important}
+  .ad,.inv{background:#fff!important;padding:0!important;min-height:0!important}
+  .invBar,.adSide,button{display:none!important}
+  .invSheet{max-width:none;min-height:0;margin:0;padding:0;box-shadow:none;color:#000}
+  .invSheet *{color:#000!important;background:none!important;box-shadow:none!important}
+  .invItems tr,.invSums,.invCust{break-inside:avoid}
+  .invItems th{border-color:#000}
+}

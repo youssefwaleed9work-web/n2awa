@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نقاوة — عرض قسم المنتجات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* Naqawa tokens — 60 green / 30 ivory / 10 gold */
+  :root{--green:#233F2E;--green-d:#1F3B2D;--ivory:#F5F0E6;--gold:#D4B98A;--muted:#C9D2CB}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--green);color:var(--ivory);
+    font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .eyebrow{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;
+    text-transform:uppercase;color:var(--gold)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .wrap{padding:clamp(56px,8vw,120px) clamp(20px,4vw,64px) clamp(70px,9vw,140px);
+    max-width:1440px;margin:0 auto;text-align:center;overflow:hidden}
+  .wrap h2{font-family:'Amiri',serif;font-weight:700;font-size:clamp(40px,5vw,62px);
+    margin:14px 0 0;letter-spacing:.01em}
+  .head{position:relative}
+  .all{position:absolute;left:0;bottom:10px;display:inline-flex;align-items:center;gap:10px;
+    font:400 15px 'IBM Plex Sans Arabic',sans-serif;color:var(--gold);text-decoration:none;
+    background:none;border:0;cursor:pointer;padding:4px 0}
+  .all svg{width:14px;height:14px;transition:transform .45s cubic-bezier(.65,0,.2,1)}
+  .all::after{content:"";position:absolute;right:0;bottom:0;height:1px;width:100%;
+    background:currentColor;transform:scaleX(0);transform-origin:right;
+    transition:transform .5s cubic-bezier(.65,0,.2,1)}
+  .all:hover::after{transform:scaleX(1)}
+  .all:hover svg{transform:translateX(-6px)}
+  @media(max-width:880px){.head{display:flex;flex-direction:column;align-items:center}
+    .all{position:static;margin-top:18px}}
+</style>
+<div class="wrap">
+  <div class="head">
+    <div class="eyebrow">The Selection</div>
+    <h2>منتجاتنا</h2>
+    <button class="all">كل المنتجات
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+    </button>
+  </div>
+
+  <style>
+    .stage{position:relative;height:clamp(250px,34vw,460px);margin:clamp(6px,1.2vw,16px) 0 0;
+      display:flex;align-items:center;justify-content:center}
+    /* huge ghosted latin name behind the active product */
+    .ghost{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      font-family:'Cormorant Garamond',serif;font-size:clamp(90px,15vw,250px);line-height:1;
+      white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(212,185,138,.17);
+      letter-spacing:.05em;pointer-events:none;transition:opacity .5s ease;z-index:0}
+    .card{position:absolute;top:50%;left:50%;width:clamp(250px,34vw,460px);aspect-ratio:1/1;
+      margin:0;cursor:pointer;border:0;padding:0;background:none;
+      transition:transform .9s cubic-bezier(.65,0,.2,1),opacity .9s cubic-bezier(.65,0,.2,1)}
+    .card img{width:100%;height:100%;object-fit:contain;display:block;
+      -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%);
+      mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%)}
+    /* positions */
+    .card[data-pos="active"]{transform:translate(-50%,-50%) scale(1);opacity:1;z-index:3;filter:none}
+    .card[data-pos="side-r"]{transform:translate(calc(-50% + 22vw),-50%) scale(.56) rotate(4deg);
+      opacity:.34;z-index:2}
+    .card[data-pos="side-l"]{transform:translate(calc(-50% - 22vw),-50%) scale(.56) rotate(-4deg);
+      opacity:.34;z-index:2}
+    .card[data-pos="hidden"]{transform:translate(-50%,-50%) scale(.4);opacity:0;z-index:1;pointer-events:none}
+    .card[data-pos="active"] img{animation:bob 7s ease-in-out infinite}
+    @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(1.6deg)}}
+    /* arrows — right = previous, left = next (RTL reading) */
+    .nav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;
+      background:transparent;border:1px solid rgba(245,240,230,.26);color:var(--ivory);
+      display:grid;place-items:center;cursor:pointer;z-index:5;
+      transition:background .45s ease,border-color .45s ease,color .45s ease}
+    .nav:hover{background:var(--gold);border-color:var(--gold);color:var(--green)}
+    .nav svg{width:16px;height:16px}
+    .nav.prev{right:0}.nav.next{left:0}
+    @media(max-width:700px){.nav{width:44px;height:44px}
+      .card[data-pos="side-r"]{transform:translate(calc(-50% + 30vw),-50%) scale(.5) rotate(4deg)}
+      .card[data-pos="side-l"]{transform:translate(calc(-50% - 30vw),-50%) scale(.5) rotate(-4deg)}}
+  </style>
+  <div class="stage" id="stage">
+    <div class="ghost" id="ghost">WADI</div>
+    <button class="nav prev" id="prev" aria-label="السابق">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button class="nav next" id="next" aria-label="التالي">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+  </div>
+
+  <style>
+    .meta{margin:clamp(-10px,-0.6vw,0px) auto 0;max-width:620px;min-height:160px}
+    .meta .latin{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;
+      text-transform:uppercase;color:var(--gold)}
+    .meta .ar{font-family:'Amiri',serif;font-weight:700;font-size:clamp(40px,5.2vw,74px);
+      margin:4px 0 8px;line-height:1.1}
+    .meta p{margin:0 0 20px;font-size:15px;font-weight:300;color:var(--muted)}
+    .fade{transition:opacity .45s ease,transform .45s ease}
+    .fade.out{opacity:0;transform:translateY(8px)}
+    .btn{text-decoration:none;display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 34px;border-radius:2px;
+      font:500 15px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;position:relative;overflow:hidden;
+      border:1px solid rgba(245,240,230,.6);background:transparent;color:var(--ivory);
+      transition:transform .4s ease,color .5s cubic-bezier(.7,0,.2,1)}
+    .btn::before{content:"";position:absolute;inset:0;background:var(--ivory);transform:scaleX(0);
+      transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:0}
+    .btn:hover::before{transform:scaleX(1)}
+    .btn:hover{color:var(--green);transform:translateY(-2px)}
+    .btn span,.btn svg{position:relative;z-index:1}
+    .btn svg{width:15px;height:15px;transition:transform .45s ease}
+    .btn:hover svg{transform:translateX(-6px)}
+    .count{display:flex;align-items:center;justify-content:center;gap:16px;
+      margin:clamp(30px,4.5vw,54px) auto 0;max-width:320px;
+      font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:3px;color:var(--gold)}
+    .count .track{flex:1;height:1px;background:rgba(212,185,138,.22);position:relative}
+    .count .fill{position:absolute;inset:0 auto 0 0;right:0;background:var(--gold);
+      transform-origin:right;transition:transform .9s cubic-bezier(.65,0,.2,1)}
+    .count .now{opacity:1}.count .total{opacity:.45}
+  </style>
+  <div class="meta">
+    <div class="fade" id="meta">
+      <div class="latin" id="pLatin">WADI</div>
+      <div class="ar" id="pAr">وادي</div>
+      <p id="pDesc">البلح البلدي بطعمه الأصيل وقوامه المتماسك.</p>
+    </div>
+    <a class="btn" href="product-detail.html"><span>استكشف المنتج</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M19 12H5m7-7l-7 7 7 7"/></svg>
+    </a>
+  </div>
+
+  <div class="count">
+    <span class="now" id="cNow">٠١</span>
+    <span class="track"><span class="fill" id="cFill"></span></span>
+    <span class="total">٠٦</span>
+  </div>
+</div>
+
+<script>
+const P=[
+ {id:"wadi",ar:"وادي",latin:"WADI",d:"البلح البلدي بطعمه الأصيل وقوامه المتماسك."},
+ {id:"medjool",ar:"مجدول",latin:"MEDJOOL",d:"حبة كبيرة وطرية، وطعمها فيه لمسة كراميل."},
+ {id:"stuffed-almond",ar:"محشو لوز",latin:"STUFFED ALMOND",d:"تمر درجة أولى محشي لوز كامل."},
+ {id:"stuffed-cashew",ar:"محشو كاجو",latin:"STUFFED CASHEW",d:"تمر درجة أولى محشي كاجو كامل."},
+ {id:"stuffed-mix",ar:"محشو ميكس",latin:"STUFFED MIX",d:"نص لوز ونص كاجو في نفس العلبة."},
+ {id:"ajwa-paste",ar:"عجوي مفروم",latin:"AJWA",d:"عجينة تمر خالية من النوى، جاهزة للحشو."}];
+const stage=document.getElementById('stage');
+P.forEach((p,i)=>{const b=document.createElement('button');b.className='card';b.dataset.i=i;
+  b.innerHTML='<img src="img/'+p.id+'.jpg" alt="'+p.ar+'" loading="'+(i<3?'eager':'lazy')+'">';
+  b.addEventListener('click',()=>{i===cur?null:go(i)});stage.appendChild(b)});
+const cards=[...stage.querySelectorAll('.card')],meta=document.getElementById('meta'),ghost=document.getElementById('ghost');
+let cur=0,timer;
+function place(){const n=P.length;cards.forEach((c,i)=>{
+  const d=(i-cur+n)%n;
+  c.dataset.pos = d===0?'active' : d===1?'side-l' : d===n-1?'side-r' : 'hidden';});}
+function go(i){const n=P.length;cur=(i+n)%n;place();
+  meta.classList.add('out');ghost.style.opacity=0;
+  setTimeout(()=>{const p=P[cur];
+    document.getElementById('pLatin').textContent=p.latin;
+    document.getElementById('pAr').textContent=p.ar;
+    document.getElementById('pDesc').textContent=p.d;
+    ghost.textContent=p.latin;ghost.style.opacity=1;
+    meta.classList.remove('out')},420);
+  document.getElementById('cNow').textContent=(cur+1).toLocaleString('ar-EG').padStart(2,'٠');
+  document.getElementById('cFill').style.transform='scaleX('+((cur+1)/P.length)+')';
+  restart()}
+function restart(){clearInterval(timer);timer=setInterval(()=>go(cur+1),7000)}
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(cur+1);if(e.key==='ArrowRight')go(cur-1)});
+stage.addEventListener('mouseenter',()=>clearInterval(timer));
+stage.addEventListener('mouseleave',restart);
+let sx=null;stage.addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;
+  if(Math.abs(dx)>40)go(dx<0?cur+1:cur-1);sx=null},{passive:true});
+place();go(0);restart();
+</script>
+</body>
+</html>
