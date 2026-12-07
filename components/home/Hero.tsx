@@ -8,7 +8,7 @@ export default function Hero() {
 <>
 {/* HERO: full-bleed video */}
 <section className="hero">
-  <AutoVideo src="/videos/hero.mp4" poster="/videos/hero-poster.jpg" aria-hidden="true" className="heroVid" />
+  <AutoVideo src="/videos/hero.mp4" poster="/videos/hero-poster.jpg" stillIfBlocked aria-hidden="true" className="heroVid" />
   <div aria-hidden="true" className="heroShade"></div>
   <div id="top" className="heroInner">
     <span className="heroEyebrow enter e1">WADI · MEDJOOL</span>
