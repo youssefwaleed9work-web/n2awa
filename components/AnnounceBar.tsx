@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { FREE_SHIPPING_FROM } from "@/lib/products";
 import { ANNC_KEY as KEY } from "@/lib/announce";
 
@@ -7,14 +7,15 @@ import { ANNC_KEY as KEY } from "@/lib/announce";
  * The gold announcement strip above the header (globals.css, .annc*). Not sticky: it scrolls away and the header then sticks
  * to the top as before.
  * The marquee is CSS only: one track holding the message set in two identical halves, moved by exactly -50% so the loop
- * point can't jump. Each half repeats the set so it is always wider than the screen. Hover pauses it; under reduced
+ * point can't jump. The track is pinned to the left edge (globals.css), so the right side never runs out of text. Each half repeats the set so it is always wider than the screen. Hover pauses it; under reduced
  * motion only the first message shows, centred and still.
  * × hides the bar for the rest of the browsing session (sessionStorage). A script in the site layout (lib/announce.ts)
  * applies that before the bar is painted, so a dismissed bar never flashes on the next page load. A blocked storage API
  * just means the bar stays.
  */
 
-const SETS_PER_HALF = 4;
+/** Sets per half: one half (~900px a set) must stay wider than the widest screen. The CSS duration scales with it. */
+const SETS_PER_HALF = 6;
 
 const Ico = ({ children }: { children: ReactNode }) => (
   <svg className="anncIco" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
@@ -54,7 +55,7 @@ export default function AnnounceBar() {
     <div className="annc" role="region" aria-label="إعلانات">
       <ul className="anncSr">{MESSAGES.map(([, t]) => <li key={t}>{t}</li>)}</ul>
       <div className="anncView" aria-hidden="true">
-        <div className="anncTrack"><Half /><Half /></div>
+        <div className="anncTrack" style={{ "--anncSets": SETS_PER_HALF } as CSSProperties}><Half /><Half /></div>
         <span className="anncStill">{MESSAGES[0][0]}<span>{MESSAGES[0][1]}</span></span>
       </div>
       <button type="button" className="anncX" onClick={close} aria-label="اقفل الشريط">

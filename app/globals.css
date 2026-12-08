@@ -698,22 +698,25 @@ textarea.qIn{height:auto;min-height:118px;padding:13px 14px;line-height:1.75;res
 /* ---- announcement bar above the header (components/AnnounceBar.tsx) ----
    Gold, not green: the header below is already green. Not sticky. The track holds two identical halves and moves by
    exactly -50%; every gap lives inside a half (margins, no flex gap between the halves) so the loop point can't jump.
-   In RTL the track starts at the right edge, so moving it left carries the text right-to-left. */
+   The view is laid out LTR so the track is pinned to the LEFT edge and overflows to the right: moving it left pulls the
+   identical second half in from the right. (Pinned right, as RTL would do, the track slid away and left the bar blank.)
+   Each half is RTL inside, so the messages read as before. The duration scales with --anncSets (sets per half), so the
+   speed in px/s is the same on every screen. */
 /* --anncH: the bar's height while it shows, taken off the hero so the first screen still ends on the hero's edge */
 :root{--anncH:40px}
 html.anncOff{--anncH:0px}
 .annc{position:relative;z-index:31;height:var(--anncH);background:#D4B98A;color:#1F3B2D;overflow:hidden;
   font:500 13.5px/1 'IBM Plex Sans Arabic',sans-serif}
 html.anncOff .annc{display:none}
-.anncView{height:100%;overflow:hidden;display:flex;align-items:center}
-.anncTrack{display:flex;flex:none;width:max-content;will-change:transform;animation:anncRun 38s linear infinite}
+.anncView{height:100%;overflow:hidden;display:flex;align-items:center;direction:ltr}
+.anncTrack{display:flex;flex:none;width:max-content;will-change:transform;animation:anncRun calc(var(--anncSets,4) * 9.5s) linear infinite}
 .annc:hover .anncTrack{animation-play-state:paused}
 @keyframes anncRun{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-.anncHalf{display:flex;flex:none;align-items:center}
+.anncHalf{display:flex;flex:none;align-items:center;direction:rtl}
 .anncMsg{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .anncIco{flex:none;color:#1F3B2D}
 .anncDot{display:block;flex:none;width:4px;height:4px;border-radius:50%;background:rgba(31,59,45,.45);margin:0 28px}
-.anncStill{display:none;align-items:center;justify-content:center;gap:8px;width:100%;white-space:nowrap}
+.anncStill{display:none;direction:rtl;align-items:center;justify-content:center;gap:8px;width:100%;white-space:nowrap}
 /* × at the start (right) edge, over a short gold fade so the passing text slips under it */
 .anncX{position:absolute;top:0;right:0;z-index:1;width:36px;height:100%;padding:0;border:0;cursor:pointer;display:grid;place-items:center;
   color:rgba(31,59,45,.6);background:linear-gradient(270deg,#D4B98A 70%,rgba(212,185,138,0));transition:color .2s ease}
