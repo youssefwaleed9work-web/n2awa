@@ -68,31 +68,12 @@ function CartDrawer() {
   );
 }
 
-/** Enquiry sent. Stays until the customer closes it, and carries the same short number /admin shows. */
-function Thanks() {
-  const { thanksSub, thanksRef, dismissThanks } = useShop();
-  return (
-    <div role="dialog" aria-modal="true" aria-labelledby="thanksH" style={st("position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 24px")}>
-      <button type="button" onClick={dismissThanks} aria-label="اقفل" tabIndex={-1} style={st("position: absolute; inset: 0; width: 100%; border: none; cursor: pointer; background: rgba(10,22,16,0.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: dIn .4s both")}></button>
-      <div style={st("position: relative; width: min(460px, 100%); background: #1F3B2D; color: #F5F0E6; border: 1px solid rgba(212,185,138,0.45); padding: 48px 36px 36px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); animation: popIn .7s cubic-bezier(.2,.9,.25,1.15) both")}>
-        <svg width="76" height="76" viewBox="0 0 76 76" fill="none" aria-hidden="true"><circle cx="38" cy="38" r="35" stroke="#D4B98A" strokeWidth="1.5" className="drawC"></circle><path d="M24 39l10 10 19-21" stroke="#D4B98A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="drawK"></path></svg>
-        <span style={st("font-family: 'Cormorant Garamond', serif; letter-spacing: 8px; font-size: 13px; color: #D4B98A; margin-top: 8px; animation: upIn .6s .5s both")}>THANK YOU</span>
-        <p id="thanksH" style={st("margin: 0; font-family: Amiri, serif; font-size: 34px; line-height: 1.4; animation: upIn .6s .65s both")}>وصلنا طلبك.<br />شكرًا لثقتك في نقاوة.</p>
-        {thanksRef && <span style={st("font-size: 15px; color: #E4DACA; animation: upIn .6s .72s both")}>رقم الطلب <b dir="ltr" style={st("font-weight: 600; letter-spacing: 1px; color: #D4B98A")}>{thanksRef}</b></span>}
-        <span style={st("font-size: 14px; color: #C9D2CB; animation: upIn .6s .8s both")}>{thanksSub}</span>
-        <button type="button" className="btn btn-gold" onClick={dismissThanks} autoFocus style={st("margin-top: 12px; min-width: 160px; animation: upIn .6s .9s both")}>تمام</button>
-      </div>
-    </div>
-  );
-}
-
 export default function Overlays() {
-  const { menu, cartOpen, view, thanks } = useShop();
+  const { menu, cartOpen, view } = useShop();
   return (
     <>
       {menu && <Menu />}
       {cartOpen && <CartDrawer />}
-      {thanks && <Thanks />}
       {view === "order" && <CheckoutView />}
     </>
   );

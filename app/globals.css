@@ -12,19 +12,25 @@ input::placeholder{color:#7F8C84}
 /* iOS draws its big play button over the poster until play() resolves or the video is removed: never show it */
 .heroVid::-webkit-media-controls,.heroVid::-webkit-media-controls-start-playback-button,.heroVid::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 .heroShade{position:absolute;inset:0;z-index:0;pointer-events:none;
-  /* top: darkened for the header. middle: clear, so the fruit reads. Behind the title and buttons: green, so ivory type and the
-     glass button keep their contrast. Last stretch (below the buttons, see .heroInner padding): eases into exactly #F5F0E6,
-     the products section's colour, so the hero melts into it with no edge. */
-  background:linear-gradient(180deg,rgba(14,28,21,.5) 0%,rgba(14,28,21,.12) 12%,rgba(14,28,21,0) 22%,rgba(31,59,45,0) 42%,rgba(31,59,45,.3) 56%,rgba(31,59,45,.62) 68%,rgba(31,59,45,.72) 80%,
-    rgba(31,59,45,.6) 84%,rgba(120,132,112,.55) 89%,rgba(206,206,190,.75) 94%,rgba(238,234,222,.94) 97.5%,#F5F0E6 100%)}
+  /* Two layers. On top, the blend: the header darkening at the top, clear through the middle, and a long eased fade into
+     exactly #F5F0E6 (the products section) below the buttons, so the hero melts into it with no edge. Under it, the legibility
+     shade: a small ellipse behind the eyebrow / headline / buttons only, so the text reads without darkening the whole bottom. */
+  background:
+    linear-gradient(180deg,rgba(14,28,21,.5) 0%,rgba(14,28,21,.12) 12%,rgba(14,28,21,0) 22%,rgba(245,240,230,0) 80%,rgba(245,240,230,.05) 84%,
+      rgba(245,240,230,.16) 87.5%,rgba(245,240,230,.34) 90.5%,rgba(245,240,230,.56) 93.5%,rgba(245,240,230,.78) 96.5%,rgba(245,240,230,.93) 98.6%,#F5F0E6 100%),
+    radial-gradient(ellipse 70% 55% at 50% 78%,rgba(14,28,21,.55),transparent 70%)}
+/* 8-bit gradients over video band: a trace of grain (~3%) breaks it up */
+.heroShade::after{content:"";position:absolute;inset:0;opacity:.03;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .heroInner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;
   padding:0 clamp(24px,4vw,64px) clamp(104px,17vh,170px)}
 .heroEyebrow{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
 .heroTitle{margin:14px 0 0;font-family:Amiri,serif;font-weight:400;font-size:clamp(40px,min(5.6vw,7vh),84px);line-height:1.1;color:#F5F0E6;text-shadow:0 2px 24px rgba(14,28,21,.45)}
 .heroCtas{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin-top:clamp(22px,3.2vh,42px)}
-.heroCtas .btn{box-sizing:border-box;min-height:58px;padding:0 42px;letter-spacing:.3px}
-.heroCtas .btn-gold{box-shadow:0 10px 30px rgba(212,185,138,.25)}
-.heroCtas .btn-gold:hover{box-shadow:0 14px 34px rgba(212,185,138,.34)}
+.heroCtas .btn{box-sizing:border-box;min-height:58px;min-width:240px;padding:0 42px;justify-content:center;letter-spacing:.3px}
+.heroCtas .btn-gold{background:#D9BE8E;box-shadow:0 12px 32px rgba(180,140,80,.3)}
+.heroCtas .btn-gold:hover{box-shadow:0 16px 36px rgba(180,140,80,.36)}
+.heroCtas .btn-glass{background:rgba(245,240,230,.10);border-color:rgba(245,240,230,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 @media (max-width: 760px){
   .hero{height:100vh;height:100svh;min-height:0;background-position:center 35%}
   .heroVid{object-position:center 35%}
@@ -347,7 +353,8 @@ button{font-family:inherit}
 .btn:hover .ar{transform:none}
 .btn.btn-ghost:hover{color:#F5F0E6;border-color:rgba(245,240,230,.6)}
 .btn.btn-glass:hover{color:#F5F0E6;border-color:rgba(245,240,230,.38)}
-.heroCtas .btn-gold:hover{box-shadow:0 10px 30px rgba(212,185,138,.25)}
+.heroCtas .btn-gold:hover{box-shadow:0 12px 32px rgba(180,140,80,.3)}
+.heroCtas .btn-glass:hover{border-color:rgba(245,240,230,.42)}
 .btn.btn-green:hover{color:#F5F0E6}
 }
 
@@ -570,36 +577,33 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .cr h2{margin:0;font-family:Amiri,serif;font-weight:700;font-size:clamp(40px,4.4vw,60px);line-height:1.15;color:#D4B98A}
 .crLead{margin:0;max-width:660px;font-size:16.5px;line-height:1.95;color:#C9D2CB}
 .crPromise{margin:clamp(34px,4vw,48px) 0 0;text-align:center;font-family:Amiri,serif;font-size:22px;line-height:1.5;color:#E4DACA}
-/* the thread: four steps on one gold hairline that runs through the numerals */
-.thr{position:relative;list-style:none;margin:clamp(40px,4.6vw,60px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.thrLine{position:absolute;top:20px;right:0;left:0;height:1px;background:rgba(212,185,138,.55);transform-origin:right}
-.thrStep{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
-.thrTop{display:flex;align-items:center;gap:4px;height:40px}
-.thrNode{position:relative;z-index:1;flex:none;width:9px;height:9px;box-sizing:border-box;border:1px solid #D4B98A;border-radius:50%;background:#1F3B2D;transition:background .35s ease}
-.thrNum{position:relative;z-index:1;padding:0 10px;background:#1F3B2D;font-family:'Cormorant Garamond',serif;font-size:34px;line-height:40px;color:transparent;-webkit-text-stroke:1px #D4B98A}
-.thrT{margin-top:10px;font-family:Amiri,serif;font-weight:700;font-size:21px;line-height:1.35;color:#F5F0E6}
-.thrD{font-size:14.5px;line-height:1.7;color:#A9B5AD}
-/* reveal (armed after mount, so without JS it is all simply visible): the line draws from the start edge over 1.1s, then
-   each node fills and its step fades up, 200ms apart, behind the line */
-.thr.armed .thrLine{transform:scaleX(0)}
-.thr.armed .thrNum,.thr.armed .thrT,.thr.armed .thrD{opacity:0;transform:translateY(18px)}
-.thr.on .thrLine{transform:none;transition:transform 1.1s cubic-bezier(.4,.1,.3,1)}
-.thr.on .thrNode{background:#D4B98A;transition-delay:calc(.2s + var(--k) * .2s)}
-.thr.on .thrNum,.thr.on .thrT,.thr.on .thrD{opacity:1;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.2s + var(--k) * .2s)}
-.thr.on .thrT{transition-delay:calc(.26s + var(--k) * .2s)}.thr.on .thrD{transition-delay:calc(.32s + var(--k) * .2s)}
+/* the four points: a divided row. The structure is the rules: no numbers, no icons. */
+.pts{list-style:none;margin:clamp(40px,4.6vw,60px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.pt{position:relative;display:flex;flex-direction:column;gap:8px;padding:6px 32px;min-width:0}
+.pt:first-child{padding-right:0}.pt:last-child{padding-left:0}
+.ptRule{position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(212,185,138,.16);transform-origin:top}
+.ptT{font-family:Amiri,serif;font-weight:700;font-size:22px;line-height:1.35;color:#F5F0E6}
+.ptD{max-width:24ch;font-size:14.5px;line-height:1.75;color:#A9B5AD}
 @media (max-width:760px){
-  /* vertical, down the start (right) edge, the nodes beside each step */
-  .thr{grid-template-columns:minmax(0,1fr);gap:26px;padding-right:30px}
-  .thrLine{top:20px;bottom:64px;right:4px;left:auto;width:1px;height:auto;transform-origin:top}
-  .thr.armed:not(.on) .thrLine{transform:scaleY(0)}
-  .thrNode{position:absolute;right:-30px;top:15.5px}
-  .thrNum{padding:0;background:none}
-  .thrT{margin-top:2px}
+  .pts{grid-template-columns:minmax(0,1fr)}
+  .pt,.pt:first-child,.pt:last-child{padding:24px 0}
+  .pt:first-child{padding-top:0}
+  .ptRule{top:0;bottom:auto;left:0;right:0;width:auto;height:1px;transform-origin:right}
+  .ptD{max-width:none}
 }
-/* reduced motion: no drawing, no movement; a plain fade (beats the global animation/transition kill by specificity) */
+/* reveal (armed after mount; without JS it is all simply shown): each divider draws over .9s, 120ms apart in reading order,
+   and its column's text fades up 150ms behind it */
+.pts.armed:not(.on) .ptRule{transform:scaleY(0)}
+.pts.armed:not(.on) .ptT,.pts.armed:not(.on) .ptD{opacity:0;transform:translateY(16px)}
+.pts.on .ptRule{transition:transform .9s cubic-bezier(.4,.1,.25,1);transition-delay:calc(var(--k) * .12s)}
+.pts.on .ptT,.pts.on .ptD{transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--k) * .12s + .15s)}
+.pts.on .ptD{transition-delay:calc(var(--k) * .12s + .21s)}
+@media (max-width:760px){.pts.armed:not(.on) .ptRule{transform:scaleX(0)}}
+/* reduced motion: a plain fade (beats the global animation/transition kill by specificity) */
 @media (prefers-reduced-motion: reduce){
-  .thr.thr.armed .thrLine{transform:none!important}
-  .thr.thr.armed .thrNum,.thr.thr.armed .thrT,.thr.thr.armed .thrD{transform:none!important;transition:opacity .6s ease!important}
+  .pts.pts.armed .ptRule{transform:none!important}
+  .pts.pts.armed .ptT,.pts.pts.armed .ptD,.pts.pts.armed .ptRule{transform:none!important;transition:opacity .6s ease!important}
+  .pts.pts.armed:not(.on) .ptRule{opacity:0}
 }
 
 /* ---- home: corporate offer strip + quote form (components/home/OrderForm.tsx) ---- */
@@ -625,29 +629,39 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 #why{scroll-margin-top:68px}
 
 /* ---- home: «اطلب عرض سعر» card (components/home/OrderForm.tsx) ----
-   Desktop: green side column (heading, then the contact list) beside the form. ≤760px: heading → form → contact list. */
-.qCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);grid-template-areas:"head form" "contacts form";grid-template-rows:auto 1fr;
+   Desktop: the green column (heading, «إزاي بنشتغل», contacts) sits beside the form, its content centred vertically: the spacer
+   rows take any spare height, so there is never a block of empty green. The green itself is the card's ::before, spanning the
+   whole column. ≤760px: heading → «إزاي بنشتغل» → form → contacts, each green block carrying its own background. */
+.qCard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);
+  grid-template-areas:". form" "head form" "how form" "contacts form" ". form";grid-template-rows:1fr auto auto auto 1fr;
   background:#fff;box-shadow:0 50px 100px -50px rgba(31,59,45,.45);overflow:hidden}
-.qHead{grid-area:head;display:flex;flex-direction:column;gap:12px;color:#F5F0E6;padding:clamp(32px,4vw,52px) clamp(26px,3.4vw,46px) 30px;
-  background:radial-gradient(ellipse 80% 70% at 80% 0%,rgba(212,185,138,.16),transparent 70%),#1F3B2D}
+.qCard::before{content:"";grid-column:1;grid-row:1 / -1;background:radial-gradient(ellipse 80% 40% at 80% 0%,rgba(212,185,138,.14),transparent 70%),#1F3B2D}
+.qHead,.qHow,.qContacts{color:#F5F0E6;padding-inline:clamp(26px,3.4vw,46px)}
+.qHead{grid-area:head;display:flex;flex-direction:column;gap:12px;padding-top:clamp(32px,4vw,48px);padding-bottom:26px}
 .qEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
 .qHead h2{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(36px,4vw,52px);line-height:1.2}
 .qHead p{margin:0;font-size:15.5px;line-height:1.9;color:#C9D2CB}
-.qContacts{grid-area:contacts;list-style:none;margin:0;background:#1F3B2D;color:#F5F0E6;padding:6px clamp(26px,3.4vw,46px) clamp(32px,4vw,52px);display:flex;flex-direction:column;gap:18px}
+.qHow{grid-area:how;padding-bottom:28px}
+.qHowLab{display:block;padding-top:22px;border-top:1px solid rgba(212,185,138,.2);margin-bottom:16px;font-size:12px;letter-spacing:.6px;color:#D4B98A}
+.qHow ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.qHow li{position:relative;padding-inline-start:17px;font-size:14.5px;line-height:1.6;color:#F5F0E6}
+.qHow li::before{content:"";position:absolute;right:0;top:.62em;width:5px;height:5px;border-radius:50%;background:#D4B98A}
+.qContacts{grid-area:contacts;list-style:none;margin:0;padding-top:22px;padding-bottom:clamp(32px,4vw,48px);border-top:1px solid rgba(212,185,138,.2);margin-inline:clamp(26px,3.4vw,46px);padding-inline:0;display:flex;flex-direction:column;gap:18px}
 .qContacts li{display:grid;grid-template-columns:16px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center}
 .qIco{grid-row:1;color:#D4B98A}
 .qContacts .l{grid-column:2;font-size:12px;letter-spacing:.6px;color:#D4B98A}
 .qContacts .v{grid-column:2;font-size:15px;color:#F5F0E6;justify-self:start}
 .qContacts a.v{border-bottom:1px solid transparent;transition:border-color .3s}.qContacts a.v:hover{color:#F5F0E6;border-bottom-color:#D4B98A}
-.qForm{grid-area:form;min-width:0;padding:clamp(28px,4vw,52px);display:flex;flex-direction:column;gap:24px}
-.qType{display:flex;flex-direction:column;gap:10px}
+.qForm,.qDone{grid-area:form;min-width:0;padding:clamp(28px,4vw,52px)}
+.qForm{display:flex;flex-direction:column;gap:22px}
+.qType{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .qTypeLab{font-size:13px;font-weight:600;color:#3E443E}
 .qTypeHint{font-size:13px;color:#7A7F78}
 /* segmented control: one track, one indicator sliding between the options */
-.qSeg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;background:#F1EBE0;border:1px solid #E3DACB;border-radius:999px}
-.qSegInd{position:absolute;top:4px;bottom:4px;right:4px;width:calc(50% - 4px);border-radius:999px;background:#1F3B2D;box-shadow:0 6px 16px -8px rgba(31,59,45,.6);transition:transform .35s cubic-bezier(.65,0,.2,1)}
+.qSeg{position:relative;box-sizing:border-box;width:100%;max-width:420px;height:44px;display:grid;grid-template-columns:1fr 1fr;padding:3px;background:#F1EBE0;border:1px solid #E3DACB;border-radius:999px}
+.qSegInd{position:absolute;top:3px;bottom:3px;right:3px;width:calc(50% - 3px);border-radius:999px;background:#1F3B2D;box-shadow:0 6px 16px -8px rgba(31,59,45,.6);transition:transform .35s cubic-bezier(.65,0,.2,1)}
 .qSeg.two .qSegInd{transform:translateX(-100%)}
-.qSeg button{position:relative;z-index:1;min-height:46px;padding:0 12px;border:0;border-radius:999px;background:none;font:500 15px 'IBM Plex Sans Arabic',sans-serif;color:#5C625C;cursor:pointer;transition:color .35s ease}
+.qSeg button{position:relative;z-index:1;padding:0 12px;border:0;border-radius:999px;background:none;font:500 14.5px 'IBM Plex Sans Arabic',sans-serif;color:#5C625C;cursor:pointer;transition:color .35s ease}
 .qSeg button.on{color:#F5F0E6}
 .qSeg button:focus-visible{outline:2px solid #9C7A40;outline-offset:2px}
 .qGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
@@ -673,13 +687,40 @@ textarea.qIn{height:auto;min-height:100px;padding:12px 14px;line-height:1.7;resi
 .qDropT{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .qDropT b{font-size:15px;font-weight:600;color:#1F3B2D}
 .qDropT>span{font-size:13px;color:#6A6F68}
+/* the optional fields: one disclosure, opening smoothly in place */
+.qExtra{margin-top:-10px}
+.qMore{align-self:flex-start;padding:4px 0;background:none;border:0;border-bottom:1px solid rgba(156,122,64,.5);color:#7A6134;font:500 14px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.qMore:hover{color:#1F3B2D;border-bottom-color:#1F3B2D}
+.qMore:focus-visible{outline:2px solid #9C7A40;outline-offset:3px}
+.qExtraBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.65,0,.2,1)}
+.qExtraBody.open{grid-template-rows:1fr}
+.qExtraIn{min-height:0;overflow:hidden}
+.qExtraBody.open .qExtraIn{overflow:visible}
+.qExtraIn>.qGrid{padding-top:18px}
 .qSendErr{background:#FBEDEA;color:#8A2E1F;padding:12px 16px;font-size:14px}
+.qSubmit{display:flex;flex-direction:column;gap:10px}
 .qGo{width:100%}
-.qNote{margin-top:-10px;text-align:center;font-size:13px;color:#7A7F78}
+.qNote{text-align:center;font-size:13px;color:#7A7F78}
+/* sent: the form area becomes the confirmation, in place */
+.qDone{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:360px}
+.qDone h3{margin:6px 0 0;font-family:Amiri,serif;font-weight:400;font-size:clamp(32px,3.4vw,42px);line-height:1.2;color:#1F3B2D;outline:none}
+.qDoneRef{margin:0;font-size:15px;color:#4F554F}
+.qDoneRef b{font-weight:600;letter-spacing:1.5px;color:#9C7A40;font-size:18px;margin-inline-start:6px}
+.qDoneCall{margin:0 0 8px;font-size:15px;line-height:1.8;color:#4F554F}
+.qDoneCall b{font-weight:600;color:#1F3B2D}
+.qDone .qMore{align-self:center}
 @media (max-width:760px){
-  .qCard{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "form" "contacts";grid-template-rows:auto}
-  .qHead{padding:30px 24px 26px}
-  .qForm{padding:26px 20px 30px}
+  .qCard{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "how" "form" "contacts";grid-template-rows:auto}
+  .qCard::before{display:none}
+  .qHead,.qHow{background:#1F3B2D}
+  .qHead{padding:30px 24px 22px}
+  .qHow{padding:0 24px 24px}
+  /* the three steps as one compact row */
+  .qHowLab{padding-top:18px;margin-bottom:12px}
+  .qHow ul{flex-direction:row;gap:14px}
+  .qHow li{flex:1;min-width:0;padding:12px 0 0;font-size:12.5px;line-height:1.55;color:#E4DACA}
+  .qHow li::before{top:0;right:0}
+  .qForm,.qDone{padding:26px 20px 30px}
   .qGrid{grid-template-columns:minmax(0,1fr)}
-  .qContacts{padding:28px 24px 32px}
+  .qContacts{margin:0;padding:28px 24px 32px;background:#1F3B2D;border-top:0}
 }

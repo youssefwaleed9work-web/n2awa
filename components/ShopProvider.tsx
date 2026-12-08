@@ -24,7 +24,6 @@ type Ctx = {
   menu: boolean; setMenu: (b: boolean) => void;
   /** Checkout fields. Validation lives in the checkout (on blur + on submit); placeOrder assumes they are valid. */
   form: Checkout; setForm: (f: Partial<Checkout>) => void; err: string; sending: boolean; placeOrder: () => Promise<void>;
-  thanks: boolean; thanksSub: string; thanksRef: string; showThanks: (sub: string, ref?: string) => void; dismissThanks: () => void;
   inq: Inq; setInq: (i: Inq) => void;
 };
 
@@ -48,9 +47,6 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   const [form, setFormState] = useState<Checkout>(emptyForm);
   const [err, setErr] = useState("");
   const [sending, setSending] = useState(false);
-  const [thanks, setThanks] = useState(false);
-  const [thanksSub, setThanksSub] = useState("");
-  const [thanksRef, setThanksRef] = useState("");
   const [inq, setInq] = useState<Inq>("bulk");
   const bt = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -155,10 +151,6 @@ export default function ShopProvider({ children, products }: { children: ReactNo
     goShop,
     menu, setMenu,
     form, setForm: (f) => setFormState((s) => ({ ...s, ...f })), err, sending, placeOrder,
-    // nothing closes on its own: the customer dismisses it
-    thanks, thanksSub, thanksRef,
-    showThanks: (sub, ref = "") => { setThanksSub(sub); setThanksRef(ref); setThanks(true); },
-    dismissThanks: () => setThanks(false),
     inq, setInq,
   };
   return (
