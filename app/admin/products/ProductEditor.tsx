@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { moveProduct, saveProduct } from "../actions";
 import type { ProductDoc } from "@/lib/products";
+import { productPhoto } from "@/lib/cardImage";
 
 const inp = { width: "100%", padding: 6, boxSizing: "border-box", fontSize: 14 } as const;
 const lbl = { display: "block", fontSize: 12, color: "#555", marginBottom: 2 } as const;
@@ -9,7 +10,7 @@ const lbl = { display: "block", fontSize: 12, color: "#555", marginBottom: 2 } a
 export default function ProductEditor({ product, images, first, last }: { product: ProductDoc; images: string[]; first: boolean; last: boolean }) {
   const [f, setF] = useState({
     nameAr: product.nameAr, nameLatin: product.nameLatin, short: product.short, lead: product.lead, notes: product.notes,
-    cardImage: product.cardImage, detailImage: product.detailImage, available: product.available !== false,
+    cardImage: productPhoto(product.cardImage), detailImage: productPhoto(product.detailImage), available: product.available !== false,
   });
   const [sizes, setSizes] = useState(product.sizes.map((s) => ({ label: s.label, price: String(s.price) })));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);

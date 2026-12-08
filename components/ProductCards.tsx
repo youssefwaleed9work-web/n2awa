@@ -12,12 +12,12 @@ const Arr = () => (
 
 const href = (p: Product) => `/products/${p.id}`;
 
-/** Masked product photo: a pre-baked alpha WebP through next/image (no CSS mask), explicit size, lazy + async decode. */
+/** Product cutout (transparent WebP) through next/image. The drop shadow is CSS, on the .bob wrapper that floats. */
 function CardPhoto({ p, sizes, alt }: { p: Product; sizes: string; alt: string }) {
   const c = cardImage(p.img);
   return (
     <div className="bob" style={{ animationDelay: p.delay }}>
-      <Image className={c.mask ? "mask" : undefined} src={c.src} alt={alt} width={1000} height={1000} sizes={sizes} quality={78} loading="lazy" decoding="async" draggable={false} style={st("width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block")} />
+      <Image src={c} alt={alt} width={1000} height={1000} sizes={sizes} quality={78} loading="lazy" decoding="async" draggable={false} style={st("width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; display: block")} />
     </div>
   );
 }

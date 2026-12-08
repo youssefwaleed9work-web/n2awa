@@ -4,7 +4,7 @@ input,textarea,select,button{font-family:'IBM Plex Sans Arabic',sans-serif}
 input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:#D4B98A}
 option{color:#1A1A17}
 input::placeholder{color:#7F8C84}
-.hero{background:#233F2E url(/videos/hero-poster.jpg) center top/cover no-repeat}
+.hero{background:#1F3B2D url(/videos/hero-poster.jpg) center top/cover no-repeat}
 /* hero: height bounded by the viewport, content bottom-anchored. The h1 scales by height as well as width so a short laptop
    screen shrinks it instead of pushing it up onto the fruit. */
 .hero{position:relative;display:flex;flex-direction:column;overflow:hidden;height:min(100vh,920px);min-height:520px}
@@ -12,11 +12,13 @@ input::placeholder{color:#7F8C84}
 /* iOS draws its big play button over the poster until play() resolves or the video is removed: never show it */
 .heroVid::-webkit-media-controls,.heroVid::-webkit-media-controls-start-playback-button,.heroVid::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 .heroShade{position:absolute;inset:0;z-index:0;pointer-events:none;
-  /* top: darkened for the header. middle: clear, so the fruit reads. bottom 25%: eases into exactly #233F2E, the products
-     section's colour, so the hero and the section below meet with no edge */
-  background:linear-gradient(180deg,rgba(14,28,21,.5) 0%,rgba(14,28,21,.12) 12%,rgba(14,28,21,0) 22%,rgba(35,63,46,0) 46%,rgba(35,63,46,.28) 62%,rgba(35,63,46,.62) 75%,rgba(35,63,46,.84) 84%,rgba(35,63,46,.96) 93%,#233F2E 100%)}
+  /* top: darkened for the header. middle: clear, so the fruit reads. Behind the title and buttons: green, so ivory type and the
+     glass button keep their contrast. Last stretch (below the buttons, see .heroInner padding): eases into exactly #F5F0E6,
+     the products section's colour, so the hero melts into it with no edge. */
+  background:linear-gradient(180deg,rgba(14,28,21,.5) 0%,rgba(14,28,21,.12) 12%,rgba(14,28,21,0) 22%,rgba(31,59,45,0) 42%,rgba(31,59,45,.3) 56%,rgba(31,59,45,.62) 68%,rgba(31,59,45,.72) 80%,
+    rgba(31,59,45,.6) 84%,rgba(120,132,112,.55) 89%,rgba(206,206,190,.75) 94%,rgba(238,234,222,.94) 97.5%,#F5F0E6 100%)}
 .heroInner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;
-  padding:0 clamp(24px,4vw,64px) clamp(48px,8vh,110px)}
+  padding:0 clamp(24px,4vw,64px) clamp(104px,17vh,170px)}
 .heroEyebrow{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
 .heroTitle{margin:14px 0 0;font-family:Amiri,serif;font-weight:400;font-size:clamp(40px,min(5.6vw,7vh),84px);line-height:1.1;color:#F5F0E6;text-shadow:0 2px 24px rgba(14,28,21,.45)}
 .heroCtas{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px;margin-top:clamp(22px,3.2vh,42px)}
@@ -46,7 +48,11 @@ input::placeholder{color:#7F8C84}
 .fld{height:52px;width:100%;box-sizing:border-box;border:1px solid #D3C8B6;border-radius:0;background:#FBF8F2;padding:0 14px;font-size:15px;color:#1F2A24;font-family:inherit;transition:border-color .2s,box-shadow .2s}
 .fld::placeholder{color:#9A968D}.fld:focus{outline:none;border-color:#1F3B2D;background:#FFF;box-shadow:inset 0 0 0 1px #1F3B2D}
 .imgbtn:focus-visible{outline:2px solid #D4B98A;outline-offset:6px}
-.mask{-webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%);mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%)}
+/* product photos are transparent cutouts: no mask; the shadow is a drop-shadow that follows the fruit's outline, on the element
+   that floats. Darker on green surfaces, lighter on ivory. */
+.pCell .bob,.pdxImg{filter:drop-shadow(0 18px 24px rgba(20,35,25,.28))}
+.pcCard img{filter:drop-shadow(0 18px 26px rgba(60,45,25,.18))}
+.lnImg{filter:drop-shadow(0 6px 8px rgba(10,20,14,.35))}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-18px) rotate(2deg)}}
 .bob{animation:bob 7s ease-in-out infinite}
 @keyframes rise{from{opacity:0;transform:translateY(90px) rotate(-6deg) scale(.92)}to{opacity:1;transform:none}}
@@ -163,25 +169,25 @@ button{font-family:inherit}
 @media (max-width: 760px){.hdSpacer{height:68px}}
 
 /* ---- home «منتجاتنا»: centre-stage carousel (reference/products-carousel.html, classes prefixed pc) ---- */
-.pcSec{position:relative;color:#F5F0E6;background:radial-gradient(ellipse 58% 40% at 50% 55%,#2C4937 0%,rgba(35,63,46,0) 100%),#233F2E}
+.pcSec{position:relative;color:#1F2A24;background:#F5F0E6}
 .pcWrap{padding:clamp(44px,6vw,96px) clamp(20px,4vw,64px) clamp(56px,7vw,110px);max-width:1440px;margin:0 auto;text-align:center;overflow:hidden}
-.pcEyebrow{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#D4B98A}
-.pcWrap h2{font-family:'Amiri',serif;font-weight:700;font-size:clamp(40px,5vw,62px);margin:14px 0 0;letter-spacing:.01em;color:#F5F0E6}
+.pcEyebrow{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#9C7A40}
+.pcWrap h2{font-family:'Amiri',serif;font-weight:700;font-size:clamp(40px,5vw,62px);margin:14px 0 0;letter-spacing:.01em;color:#1F2A24}
 .pcHead{position:relative}
 .pcAll,.pcAll:hover{position:absolute;left:0;bottom:10px;display:inline-flex;align-items:center;gap:10px;
-  font:500 16px 'IBM Plex Sans Arabic',sans-serif;color:#D4B98A;text-decoration:none;background:none;border:0;cursor:pointer;padding:4px 0}
+  font:500 16px 'IBM Plex Sans Arabic',sans-serif;color:#9C7A40;text-decoration:none;background:none;border:0;cursor:pointer;padding:4px 0}
 .pcAll svg{width:14px;height:14px;transition:transform .45s cubic-bezier(.65,0,.2,1)}
 .pcAll::after{content:"";position:absolute;right:0;bottom:0;height:1px;width:100%;background:currentColor;opacity:.4;transition:opacity .45s cubic-bezier(.65,0,.2,1)}
 .pcAll:hover::after{opacity:1}
 .pcAll:hover svg{transform:translateX(-6px)}
-.pcAll:focus-visible{outline:2px solid #D4B98A;outline-offset:4px}
+.pcAll:focus-visible{outline:2px solid #9C7A40;outline-offset:4px}
 /* ≤880px: the heading copy is hidden (it crowds the title) and the copy under the counter is shown */
 .pcAllM{display:none}
 @media(max-width:880px){.pcHead .pcAll{display:none}
   .pcAllM{display:flex;justify-content:center;margin-top:30px}.pcAllM .pcAll,.pcAllM .pcAll:hover{position:relative;left:auto;bottom:auto}}
 .pcStage{position:relative;height:min(clamp(240px,34vw,460px),44vh);margin:clamp(6px,1.2vw,16px) 0 0;display:flex;align-items:center;justify-content:center}
 .pcGhost{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Cormorant Garamond',serif;font-size:clamp(90px,15vw,250px);line-height:1;
-  white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(212,185,138,.17);letter-spacing:.05em;pointer-events:none;transition:opacity .5s ease;z-index:0;direction:ltr;user-select:none}
+  white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(156,122,64,.22);letter-spacing:.05em;pointer-events:none;transition:opacity .5s ease;z-index:0;direction:ltr;user-select:none}
 .pcCard{position:absolute;top:50%;left:50%;width:min(clamp(240px,34vw,460px),44vh);aspect-ratio:1/1;margin:0;cursor:pointer;border:0;padding:0;background:none;display:block;
   -webkit-tap-highlight-color:transparent;transition:transform .72s cubic-bezier(.65,0,.2,1),opacity .72s cubic-bezier(.65,0,.2,1)}
 .pcCard img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
@@ -191,38 +197,28 @@ button{font-family:inherit}
 .pcCard[data-pos="hidden"]{transform:translate(-50%,-50%) scale(.4);opacity:0;z-index:1;pointer-events:none}
 .pcCard[data-pos="active"] img{animation:pcBob 7s ease-in-out infinite}
 @keyframes pcBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(1.6deg)}}
-.pcNav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;padding:0;background:transparent;border:1px solid rgba(245,240,230,.26);color:#F5F0E6;
+.pcNav{position:absolute;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;padding:0;background:transparent;border:1px solid rgba(31,42,36,.22);color:#1F2A24;
   display:grid;place-items:center;cursor:pointer;z-index:5;transition:background .45s ease,border-color .45s ease,color .45s ease}
-.pcNav:hover{background:#D4B98A;border-color:#D4B98A;color:#233F2E}
-.pcNav:focus-visible,.pcBtn:focus-visible{outline:2px solid #D4B98A;outline-offset:3px}
+.pcNav:hover{background:#1F3B2D;border-color:#1F3B2D;color:#F5F0E6}
+.pcNav:focus-visible{outline:2px solid #9C7A40;outline-offset:3px}
 .pcNav svg{width:16px;height:16px}
 .pcPrev{right:0}.pcNext{left:0}
 @media(max-width:700px){.pcNav{width:44px;height:44px}
   .pcCard[data-pos="side-r"]{transform:translate(calc(-50% + 30vw),-50%) scale(.5) rotate(4deg)}
   .pcCard[data-pos="side-l"]{transform:translate(calc(-50% - 30vw),-50%) scale(.5) rotate(-4deg)}}
 .pcMeta{margin:clamp(-10px,-0.6vw,0px) auto 0;max-width:620px;min-height:160px}
-.pcLatin{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#D4B98A}
-.pcAr{font-family:'Amiri',serif;font-weight:700;font-size:clamp(40px,min(5.2vw,7.4vh),74px);margin:4px 0 8px;line-height:1.1}
-.pcMeta p{margin:0 0 20px;font-size:15px;font-weight:300;color:#C9D2CB}
+.pcLatin{font-family:'Cormorant Garamond',serif;font-size:13px;letter-spacing:6px;text-transform:uppercase;color:#9C7A40}
+.pcAr{font-family:'Amiri',serif;font-weight:700;font-size:clamp(40px,min(5.2vw,7.4vh),74px);margin:4px 0 8px;line-height:1.1;color:#1F2A24}
+.pcMeta p{margin:0 0 20px;font-size:15px;font-weight:400;color:#4F554F}
 .pcFade{transition:opacity .3s ease,transform .3s ease}
 .pcFade.out{opacity:0;transform:translateY(8px)}
-.pcBtn,.pcBtn:hover{text-decoration:none;display:inline-flex;align-items:center;gap:12px;min-height:54px;padding:0 34px;border-radius:2px;
-  font:500 15px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;position:relative;overflow:hidden;
-  border:1px solid rgba(245,240,230,.6);background:transparent;color:#F5F0E6;transition:transform .4s ease,color .5s cubic-bezier(.7,0,.2,1)}
-.pcBtn::before{content:"";position:absolute;inset:0;background:#F5F0E6;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.7,0,.2,1);z-index:0}
-.pcBtn:hover::before{transform:scaleX(1)}
-.pcBtn:hover{color:#233F2E;transform:translateY(-2px)}
-.pcBtn span,.pcBtn svg{position:relative;z-index:1}
-.pcBtn svg{width:15px;height:15px;transition:transform .45s ease}
-.pcBtn:hover svg{transform:translateX(-6px)}
 .pcCount{display:flex;align-items:center;justify-content:center;gap:16px;margin:clamp(26px,min(4.5vw,4vh),54px) auto 0;max-width:320px;
-  font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:3px;color:#D4B98A}
-.pcCount .track{flex:1;height:1px;background:rgba(212,185,138,.22);position:relative}
-.pcCount .fill{position:absolute;inset:0 auto 0 0;right:0;background:#D4B98A;transform-origin:right;transition:transform .72s cubic-bezier(.65,0,.2,1)}
+  font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:3px;color:#9C7A40}
+.pcCount .track{flex:1;height:1px;background:rgba(156,122,64,.25);position:relative}
+.pcCount .fill{position:absolute;inset:0 auto 0 0;right:0;background:#9C7A40;transform-origin:right;transition:transform .72s cubic-bezier(.65,0,.2,1)}
 .pcCount .now{opacity:1}.pcCount .total{opacity:.45}
 .scrollLocked .pcCard img,[data-off] .pcCard img{animation-play-state:paused!important}
-@media (hover:none){.pcBtn:hover{color:#F5F0E6;transform:none}.pcBtn:hover::before{transform:scaleX(0)}.pcBtn:hover svg{transform:none}
-  .pcNav:hover{background:transparent;border-color:rgba(245,240,230,.26);color:#F5F0E6}}
+@media (hover:none){.pcNav:hover{background:transparent;border-color:rgba(31,42,36,.22);color:#1F2A24}}
 
 /* pause card floats while the section is off screen ([data-off], toggled by PerfBits) or something is open over the page */
 .scrollLocked .bob,[data-off] .bob{animation-play-state:paused!important}
@@ -240,9 +236,7 @@ button{font-family:inherit}
 @media(max-width:900px){.pdxObj{order:1;min-height:42vh;padding:28px}}
 .pdxWater{position:absolute;bottom:-.22em;right:50%;transform:translateX(50%);font-family:'Cormorant Garamond',serif;font-size:clamp(100px,13vw,220px);line-height:1;
   color:transparent;-webkit-text-stroke:1px rgba(212,185,138,.16);letter-spacing:.04em;white-space:nowrap;pointer-events:none;direction:ltr;user-select:none}
-.pdxImg{position:relative;width:min(78%,440px);height:auto;aspect-ratio:1/1;object-fit:contain;display:block;
-  -webkit-mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%);
-  mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%)}
+.pdxImg{position:relative;width:min(78%,440px);height:auto;aspect-ratio:1/1;object-fit:contain;display:block}
 @keyframes pdxBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(1.4deg)}}
 .pdxMark{position:absolute;top:clamp(20px,3vw,34px);right:clamp(20px,3vw,40px);font-family:'Amiri',serif;font-weight:700;font-size:24px;color:#D4B98A}
 /* The ivory panel: content (.pdxBody) + the purchase bar (.pdxBar, sticky at the bottom). Desktop: the sheet is exactly one
@@ -427,7 +421,7 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 
 /* ---- cart lines (on green): the drawer, and .sm in the checkout summary (name + size get the room, 28px stepper) ---- */
 .ln{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(245,240,230,.12)}
-.lnImg{width:72px;height:72px;object-fit:cover;display:block;flex:none}
+.lnImg{width:72px;height:72px;object-fit:contain;display:block;flex:none}
 .lnTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .lnNm{font-family:Amiri,serif;font-size:22px;line-height:1.2}
 .lnSz{font-size:13px;line-height:1.5;color:#A9B5AD}
@@ -568,29 +562,29 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 @media (prefers-reduced-motion: reduce){.drawC,.drawK{stroke-dashoffset:0}}
 
 /* ---- home: «ليه نقاوة؟» (components/home/Craft.tsx + Thread.tsx) ---- */
-.cr{position:relative;background:#F5F0E6;color:#1F2A24}
+.cr{position:relative;background:#1F3B2D;color:#F5F0E6}
 .crAnchor{position:absolute;top:0;right:0}
 .crIn{max-width:1200px;margin:0 auto;padding:clamp(56px,6vw,84px) clamp(20px,4vw,64px)}
 .crHead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
-.crEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#7A6134}
-.cr h2{margin:0;font-family:Amiri,serif;font-weight:700;font-size:clamp(40px,4.4vw,60px);line-height:1.15;color:#9C7A40}
-.crLead{margin:0;max-width:620px;font-size:16.5px;line-height:1.95;color:#4F554F}
-.crPromise{margin:clamp(34px,4vw,48px) 0 0;text-align:center;font-family:Amiri,serif;font-size:22px;line-height:1.5;color:#1F3B2D}
+.crEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
+.cr h2{margin:0;font-family:Amiri,serif;font-weight:700;font-size:clamp(40px,4.4vw,60px);line-height:1.15;color:#D4B98A}
+.crLead{margin:0;max-width:660px;font-size:16.5px;line-height:1.95;color:#C9D2CB}
+.crPromise{margin:clamp(34px,4vw,48px) 0 0;text-align:center;font-family:Amiri,serif;font-size:22px;line-height:1.5;color:#E4DACA}
 /* the thread: four steps on one gold hairline that runs through the numerals */
 .thr{position:relative;list-style:none;margin:clamp(40px,4.6vw,60px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
-.thrLine{position:absolute;top:20px;right:0;left:0;height:1px;background:#C9AD7C;transform-origin:right}
+.thrLine{position:absolute;top:20px;right:0;left:0;height:1px;background:rgba(212,185,138,.55);transform-origin:right}
 .thrStep{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
 .thrTop{display:flex;align-items:center;gap:4px;height:40px}
-.thrNode{position:relative;z-index:1;flex:none;width:9px;height:9px;box-sizing:border-box;border:1px solid #B8955A;border-radius:50%;background:#F5F0E6;transition:background .35s ease}
-.thrNum{position:relative;z-index:1;padding:0 10px;background:#F5F0E6;font-family:'Cormorant Garamond',serif;font-size:34px;line-height:40px;color:transparent;-webkit-text-stroke:1px #B08D57}
-.thrT{margin-top:10px;font-family:Amiri,serif;font-weight:700;font-size:21px;line-height:1.35;color:#1F3B2D}
-.thrD{font-size:14.5px;line-height:1.7;color:#4F554F}
+.thrNode{position:relative;z-index:1;flex:none;width:9px;height:9px;box-sizing:border-box;border:1px solid #D4B98A;border-radius:50%;background:#1F3B2D;transition:background .35s ease}
+.thrNum{position:relative;z-index:1;padding:0 10px;background:#1F3B2D;font-family:'Cormorant Garamond',serif;font-size:34px;line-height:40px;color:transparent;-webkit-text-stroke:1px #D4B98A}
+.thrT{margin-top:10px;font-family:Amiri,serif;font-weight:700;font-size:21px;line-height:1.35;color:#F5F0E6}
+.thrD{font-size:14.5px;line-height:1.7;color:#A9B5AD}
 /* reveal (armed after mount, so without JS it is all simply visible): the line draws from the start edge over 1.1s, then
    each node fills and its step fades up, 200ms apart, behind the line */
 .thr.armed .thrLine{transform:scaleX(0)}
 .thr.armed .thrNum,.thr.armed .thrT,.thr.armed .thrD{opacity:0;transform:translateY(18px)}
 .thr.on .thrLine{transform:none;transition:transform 1.1s cubic-bezier(.4,.1,.3,1)}
-.thr.on .thrNode{background:#B8955A;transition-delay:calc(.2s + var(--k) * .2s)}
+.thr.on .thrNode{background:#D4B98A;transition-delay:calc(.2s + var(--k) * .2s)}
 .thr.on .thrNum,.thr.on .thrT,.thr.on .thrD{opacity:1;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(.2s + var(--k) * .2s)}
 .thr.on .thrT{transition-delay:calc(.26s + var(--k) * .2s)}.thr.on .thrD{transition-delay:calc(.32s + var(--k) * .2s)}
 @media (max-width:760px){
@@ -625,8 +619,8 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 
 /* ---- home carousel: the price of the product in the centre ---- */
 .pcMeta{min-height:196px}
-.pcFrom{margin:-8px 0 18px;font-size:14px;color:#C9D2CB}
-.pcFrom b{font-family:Amiri,serif;font-weight:700;font-size:22px;color:#D4B98A;margin-inline-start:4px}
+.pcFrom{margin:-8px 0 18px;font-size:14px;color:#4F554F}
+.pcFrom b{font-family:Amiri,serif;font-weight:700;font-size:22px;color:#9C7A40;margin-inline-start:4px}
 
 #why{scroll-margin-top:68px}
 

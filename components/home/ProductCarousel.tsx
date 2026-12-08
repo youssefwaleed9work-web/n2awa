@@ -16,9 +16,6 @@ import { money } from "@/lib/st";
  * guard + instant feedback applies to them, while a click on a side product only moves it to the centre.
  */
 
-const ArrowL = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M19 12H5m7-7l-7 7 7 7" /></svg>
-);
 const ar2 = (n: number) => n.toLocaleString("ar-EG").padStart(2, "٠");
 
 export default function ProductCarousel({ products }: { products: Product[] }) {
@@ -154,7 +151,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
               onClick={(e) => { if (!isActive) { e.preventDefault(); go(i); } }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={c.mask ? "mask" : undefined} src={c.src} alt={p.alt} width={1000} height={1000} loading={i < 3 || i === n - 1 ? "eager" : "lazy"} decoding="async" draggable={false} />
+              <img src={c} alt={p.alt} width={1000} height={1000} loading={i < 3 || i === n - 1 ? "eager" : "lazy"} decoding="async" draggable={false} />
             </Link>
           );
         })}
@@ -167,8 +164,8 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
           <p>{txt.short}</p>
           {txt.sizes.length > 0 && <div className="pcFrom">{txt.sizes.length > 1 ? "يبدأ من " : ""}<b>{money(Math.min(...txt.sizes.map((s) => s.price)))}</b></div>}
         </div>
-        <Link href={href} scroll={false} className="pcBtn" data-cut={detailImage(active.img)} draggable={false}>
-          <span>اطلب دلوقتي</span><ArrowL />
+        <Link href={href} scroll={false} className="btn btn-green pcGo" data-cut={detailImage(active.img)} draggable={false}>
+          اطلب دلوقتي<svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
         </Link>
       </div>
 

@@ -22,12 +22,23 @@ export type Product = {
   specsR: Spec[]; specsL: Spec[];
 };
 
+/**
+ * Product photos are transparent cutouts (real alpha, no baked background): the same file works on any surface and needs
+ * no CSS mask. The live catalogue (Firestore) may still hold the old .jpg paths; those map to the cutouts here, so nothing
+ * breaks before the products are re-saved in /admin.
+ */
+const CUTOUTS = new Set(["wadi", "medjool", "stuffed-almond", "stuffed-cashew", "stuffed-mix", "ajwa-paste"]);
+export function productPhoto(src: string): string {
+  const m = /^\/images\/products\/([\w-]+)\.jpg$/.exec(src);
+  return m && CUTOUTS.has(m[1]) ? `/images/products/${m[1]}.webp` : src;
+}
+
 const DELAYS = ["0s", "-3.5s", "-1.2s", "-5s", "-2.4s", "-4.4s", "-6s", "-1.8s", "-3s", "-5.6s"];
 
 export function fromDoc(d: ProductDoc, index: number): Product {
   return {
     id: d.id, name: d.nameAr, latin: d.nameLatin, delay: DELAYS[index % DELAYS.length],
-    img: d.cardImage, cut: d.detailImage || d.cardImage, alt: d.nameAr, cutAlt: d.nameAr,
+    img: productPhoto(d.cardImage), cut: productPhoto(d.detailImage || d.cardImage), alt: d.nameAr, cutAlt: d.nameAr,
     short: d.short, lead: d.lead, notes: d.notes, sizes: d.sizes,
     specsR: d.specsR ?? [], specsL: d.specsL ?? [],
   };
@@ -46,7 +57,7 @@ const P = "/images/products/";
 export const FALLBACK_PRODUCTS: Product[] = [
   {
     id: "wadi", latin: "WADI", name: "وادي", delay: "0s",
-    img: P + "wadi.jpg", cut: P + "saidi-cut.jpg",
+    img: P + "wadi.webp", cut: P + "saidi-cut.jpg",
     alt: "وادي", cutAlt: "بلحة وادي مقسومة نصين",
     short: "البلح البلدي بطعمه الأصيل وقوامه المتماسك.",
     lead: "البلح اللي اتربينا عليه. نص جاف، قوامه متماسك وطعمه حلو بلدي أصيل، من نخل الصعيد.",
@@ -63,7 +74,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
   },
   {
     id: "medjool", latin: "MEDJOOL", name: "مجدول", delay: "-3.5s",
-    img: P + "medjool.jpg", cut: P + "medjool-cut.jpg",
+    img: P + "medjool.webp", cut: P + "medjool-cut.jpg",
     alt: "مجدول", cutAlt: "بلحة مجدول مقسومة نصين",
     short: "حبة كبيرة وطرية، وطعمها فيه لمسة كراميل.",
     lead: "ملك التمور. حبة كبيرة لحمها طري وكتير، وطعمها غني فيه لمسة كراميل، ومتفرزة حبة حبة.",
@@ -74,7 +85,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
   },
   {
     id: "almond", latin: "STUFFED ALMOND", name: "محشو لوز", delay: "-1.2s",
-    img: P + "stuffed-almond.jpg", cut: P + "stuffed-almond.jpg",
+    img: P + "stuffed-almond.webp", cut: P + "stuffed-almond.webp",
     alt: "محشو لوز", cutAlt: "محشو لوز",
     short: "تمر درجة أولى محشي لوز كامل.",
     lead: "تمر درجة أولى نص جاف، كل حبة متشالت نواتها واتحشيت بلوزة كاملة. حلاوة التمر مع قرمشة اللوز.",
@@ -84,7 +95,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
   },
   {
     id: "cashew", latin: "STUFFED CASHEW", name: "محشو كاجو", delay: "-5s",
-    img: P + "stuffed-cashew.jpg", cut: P + "stuffed-cashew.jpg",
+    img: P + "stuffed-cashew.webp", cut: P + "stuffed-cashew.webp",
     alt: "محشو كاجو", cutAlt: "محشو كاجو",
     short: "تمر درجة أولى محشي كاجو كامل.",
     lead: "نفس التمر درجة أولى، بس محشي كاجو كامل. طعم أنعم وأدسم، وأكتر واحد بيتطلب في الهدايا.",
@@ -94,7 +105,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
   },
   {
     id: "mix", latin: "STUFFED MIX", name: "محشو ميكس", delay: "-2.4s",
-    img: P + "stuffed-mix.jpg", cut: P + "stuffed-mix.jpg",
+    img: P + "stuffed-mix.webp", cut: P + "stuffed-mix.webp",
     alt: "محشو ميكس", cutAlt: "محشو ميكس",
     short: "نص لوز ونص كاجو في نفس العلبة.",
     lead: "علبة فيها الاتنين: حبات محشية لوز وحبات محشية كاجو. أحلى اختيار لو مش عارف تفضّل إيه.",
@@ -104,7 +115,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
   },
   {
     id: "ajwa", latin: "AJWA", name: "عجوي مفروم", delay: "-4.4s",
-    img: P + "ajwa-paste.jpg", cut: P + "ajwa-paste.jpg",
+    img: P + "ajwa-paste.webp", cut: P + "ajwa-paste.webp",
     alt: "عجوي مفروم", cutAlt: "عجوي مفروم",
     short: "عجينة تمر خالية من النوى، جاهزة للحشو.",
     lead: "تمر خالي النوى ومفروم ناعم، جاهز على طول للمعمول والكحك والحلويات، من غير أي تحضير.",

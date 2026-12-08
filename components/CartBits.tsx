@@ -20,7 +20,7 @@ export function Lines({ compact = false }: { compact?: boolean }) {
         return (
           <div key={l.key} className={"ln" + (compact ? " sm" : "")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="mask lnImg" src={p.img} alt="" />
+            <img className="lnImg" src={p.img} alt="" />
             <div className="lnTx">
               <span className="lnNm">{p.name}</span>
               <span className="lnSz">{s.label}</span>
