@@ -5,7 +5,7 @@ import { useShop } from "@/components/ShopProvider";
 import { PHONE_DISPLAY, PHONE_RE, PHONE_RULE, latinDigits, orderRef, waHref } from "@/lib/contact";
 
 /**
- * «اطلب عرض سعر» (globals.css, .ordSec / .q*): the Ramadan corporate strip, then one centred card on the deep green:
+ * «اطلب عرض سعر» (globals.css, .ordSec / .q*): on ivory, the Ramadan corporate strip, then one centred white card:
  * heading, the type toggle, and the same fields for both types: name*, phone*, order details*, email (optional).
  * Under the card, outside it: the contact items in one row, then «إزاي بنشتغل» as one line.
  * Writes { type, contactName, phone, orderDetails, email } to `inquiries`; firestore.rules requires the first four
@@ -114,8 +114,8 @@ export default function OrderForm() {
           {done ? (
             <div className="qDone" role="status">
               <svg width="72" height="72" viewBox="0 0 76 76" fill="none" aria-hidden="true">
-                <circle cx="38" cy="38" r="35" stroke="#D4B98A" strokeWidth="1.5" className="drawC"></circle>
-                <path d="M24 39l10 10 19-21" stroke="#D4B98A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="drawK"></path>
+                <circle cx="38" cy="38" r="35" stroke="#1F3B2D" strokeWidth="1.5" className="drawC"></circle>
+                <path d="M24 39l10 10 19-21" stroke="#9C7A40" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="drawK"></path>
               </svg>
               <h3 ref={doneRef} tabIndex={-1}>وصلنا طلبك</h3>
               <p className="qDoneRef">رقم الطلب <b dir="ltr">{done.ref}</b></p>
@@ -152,7 +152,7 @@ export default function OrderForm() {
               </div>
 
               {err && <div role="alert" className="qSendErr">{err}</div>}
-              <button type="submit" className="btn btn-gold qGo" disabled={sending} aria-busy={sending}>
+              <button type="submit" className="btn btn-green qGo" disabled={sending} aria-busy={sending}>
                 {sending ? "بنبعت…" : "ابعت الطلب"}
                 {!sending && <svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>}
               </button>

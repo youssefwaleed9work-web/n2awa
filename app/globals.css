@@ -12,18 +12,18 @@ input::placeholder{color:#7F8C84}
 /* iOS draws its big play button over the poster until play() resolves or the video is removed: never show it */
 .heroVid::-webkit-media-controls,.heroVid::-webkit-media-controls-start-playback-button,.heroVid::-webkit-media-controls-overlay-play-button{display:none!important;-webkit-appearance:none}
 .heroShade{position:absolute;inset:0;z-index:0;pointer-events:none;
-  /* Two layers. On top, the blend: the header darkening at the top, clear through the middle, and a long eased fade into
-     exactly #F5F0E6 (the products section) below the buttons, so the hero melts into it with no edge. Under it, the legibility
-     shade: a small ellipse behind the eyebrow / headline / buttons only, so the text reads without darkening the whole bottom. */
+  /* The hero's own darkening only, never a blend into the next section's colour: the top gradient for the header, a short
+     vignette over the last ~90px that resolves to the hero's own dark green, and the elliptical shade behind the headline
+     block. The hero ends on a clean, hard edge; the ivory products section begins directly below it. */
   background:
-    linear-gradient(180deg,rgba(14,28,21,.5) 0%,rgba(14,28,21,.12) 12%,rgba(14,28,21,0) 22%,rgba(245,240,230,0) 80%,rgba(245,240,230,.05) 84%,
-      rgba(245,240,230,.16) 87.5%,rgba(245,240,230,.34) 90.5%,rgba(245,240,230,.56) 93.5%,rgba(245,240,230,.78) 96.5%,rgba(245,240,230,.93) 98.6%,#F5F0E6 100%),
+    linear-gradient(180deg,rgba(14,28,21,.5) 0%,rgba(14,28,21,.12) 12%,rgba(14,28,21,0) 22%),
+    linear-gradient(0deg,#0E1C15 0,rgba(14,28,21,.55) 34px,rgba(14,28,21,0) 90px),
     radial-gradient(ellipse 70% 55% at 50% 78%,rgba(14,28,21,.55),transparent 70%)}
 /* 8-bit gradients over video band: a trace of grain (~3%) breaks it up */
 .heroShade::after{content:"";position:absolute;inset:0;opacity:.03;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .heroInner{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;
-  padding:0 clamp(24px,4vw,64px) clamp(104px,17vh,170px)}
+  padding:0 clamp(24px,4vw,64px) clamp(48px,8vh,110px)}
 .heroEyebrow{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
 .heroTitle{margin:14px 0 0;font-family:Amiri,serif;font-weight:400;font-size:clamp(40px,min(5.6vw,7vh),84px);line-height:1.1;color:#F5F0E6;text-shadow:0 2px 24px rgba(14,28,21,.45)}
 /* a matched pair: two equal columns, as wide as the longer label needs (at least 210px) */
@@ -609,19 +609,11 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 }
 
 /* ---- home: corporate offer strip + quote form (components/home/OrderForm.tsx) ---- */
-.ordSec{position:relative;isolation:isolate;background:#18301F;color:#F5F0E6}
-/* the glow, anchored below the centre; its last 120px melt into the footer's #1F3B2D so the two join with no edge */
-.ordSec::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(180deg,rgba(31,59,45,0) calc(100% - 120px),#1F3B2D 100%),
-    radial-gradient(ellipse 75% 55% at 50% 112%,rgba(212,185,138,.20) 0%,rgba(212,185,138,.07) 45%,transparent 72%)}
-/* faint light rays (.025: at the specified .05 the stripes were visible at a glance), only inside the glow (masked by the same ellipse) and gone before the footer */
-.ordSec::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:repeating-linear-gradient(90deg,rgba(212,185,138,.025) 0 2px,transparent 2px 14px);
-  -webkit-mask-image:radial-gradient(ellipse 75% 55% at 50% 112%,#000 0%,rgba(0,0,0,.35) 45%,transparent 72%),linear-gradient(180deg,#000 calc(100% - 140px),transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:radial-gradient(ellipse 75% 55% at 50% 112%,#000 0%,rgba(0,0,0,.35) 45%,transparent 72%),linear-gradient(180deg,#000 calc(100% - 140px),transparent 100%);
-  mask-composite:intersect}
-.ordWrap{position:relative;max-width:1240px;margin:0 auto;padding:clamp(48px,6vw,88px) clamp(16px,4vw,56px) 90px}
+.ordSec{position:relative;isolation:isolate;background:#F5F0E6;color:#1F2A24}
+/* the last 160px lean toward the footer's green, so the eye is led down instead of meeting a hard line */
+.ordSec::after{content:"";position:absolute;right:0;left:0;bottom:0;height:160px;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(31,59,45,.06) 55%,rgba(31,59,45,.14))}
+.ordWrap{position:relative;max-width:1240px;margin:0 auto;padding:32px clamp(16px,4vw,56px) 70px}
 .corpStrip{position:relative;min-height:260px;display:flex;overflow:hidden;background:#1F3B2D;color:#F5F0E6;scroll-margin-top:84px}
 .corpStrip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .corpShade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(16,32,23,.9) 0%,rgba(16,32,23,.66) 45%,rgba(16,32,23,.22) 100%)}
@@ -644,62 +636,59 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 /* ---- home: «اطلب عرض سعر» card (components/home/OrderForm.tsx) ----
    One centred card on the deep green, square-cornered like the rest of the brand; contacts and «إزاي بنشتغل» sit under it
    as two centred text rows. */
-.qCard{box-sizing:border-box;max-width:720px;margin:clamp(48px,6vw,72px) auto 0;padding:clamp(28px,4vw,52px);
-  background:rgba(245,240,230,.07);border:1px solid rgba(245,240,230,.15);border-radius:2px;box-shadow:0 40px 80px -40px rgba(0,0,0,.55)}
+.qCard{box-sizing:border-box;max-width:720px;margin:32px auto 0;padding:clamp(28px,4vw,52px);
+  background:#FFFFFF;border:1px solid #E6E0D2;border-radius:2px;box-shadow:0 24px 60px rgba(31,42,36,.10)}
 .qHead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
-.qEn{font-family:'Cormorant Garamond',serif;letter-spacing:5px;font-size:13px;color:#D4B98A}
-.qHead h2{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.2;color:#F5F0E6}
-.qHead p{margin:0;max-width:46ch;font-size:15px;line-height:1.85;color:#C9D2CB}
+.qEn{font-family:'Cormorant Garamond',serif;letter-spacing:5px;font-size:13px;color:#9C7A40}
+.qHead h2{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(34px,4vw,48px);line-height:1.2;color:#1F2A24}
+.qHead p{margin:0;max-width:46ch;font-size:15px;line-height:1.85;color:#4F554F}
 .qForm{display:flex;flex-direction:column;gap:24px;margin-top:28px}
 .qType{display:flex;flex-direction:column;align-items:center;gap:8px}
-.qTypeHint{font-size:13px;color:#8FA197}
-/* segmented control: one track, one gold indicator sliding between the options */
+.qTypeHint{font-size:13px;color:#7A7F78}
+/* segmented control: one track, one green indicator sliding between the options */
 .qSeg{position:relative;box-sizing:border-box;width:100%;max-width:380px;height:44px;display:grid;grid-template-columns:1fr 1fr;padding:3px;
-  background:rgba(245,240,230,.06);border:1px solid rgba(245,240,230,.16);border-radius:2px}
-.qSegInd{position:absolute;top:3px;bottom:3px;right:3px;width:calc(50% - 3px);border-radius:1px;background:#D4B98A;transition:transform .35s cubic-bezier(.65,0,.2,1)}
+  background:#F1ECE1;border:1px solid #E3DACB;border-radius:2px}
+.qSegInd{position:absolute;top:3px;bottom:3px;right:3px;width:calc(50% - 3px);border-radius:1px;background:#1F3B2D;transition:transform .35s cubic-bezier(.65,0,.2,1)}
 .qSeg[data-two] .qSegInd{transform:translateX(-100%)}
-.qSeg button{position:relative;z-index:1;padding:0 12px;border:0;background:none;font:500 14.5px 'IBM Plex Sans Arabic',sans-serif;color:#C9D2CB;cursor:pointer;transition:color .35s ease}
-.qSeg button.on{color:#1F2A24;font-weight:600}
-.qSeg button:focus-visible{outline:2px solid #D4B98A;outline-offset:2px}
+.qSeg button{position:relative;z-index:1;padding:0 12px;border:0;background:none;font:500 14.5px 'IBM Plex Sans Arabic',sans-serif;color:#5C625C;cursor:pointer;transition:color .35s ease}
+.qSeg button.on{color:#F5F0E6;font-weight:600}
+.qSeg button:focus-visible{outline:2px solid #9C7A40;outline-offset:2px}
 .qGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
 .qF{display:flex;flex-direction:column;gap:8px;min-width:0}
 .qF.wide{grid-column:1 / -1}
-.qF>label{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.5px;color:#D4B98A}
-.qReq{color:#D4B98A;margin-inline-start:-2px}
-.qChip{font-size:10px;line-height:1;letter-spacing:.3px;padding:3px 6px;border:1px solid rgba(212,185,138,.4);border-radius:2px;color:rgba(212,185,138,.85)}
-.qIn{display:block;width:100%;height:52px;box-sizing:border-box;padding:0 14px;background:rgba(245,240,230,.06);border:1px solid rgba(245,240,230,.16);border-radius:2px;
-  font-family:inherit;font-size:15px;color:#F5F0E6;caret-color:#D4B98A;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.qF>label{display:flex;align-items:center;gap:6px;font-size:12px;letter-spacing:.5px;color:#7A6134}
+.qReq{color:#9C7A40;margin-inline-start:-2px}
+.qChip{font-size:10px;line-height:1;letter-spacing:.3px;padding:3px 6px;border:1px solid #9C7A40;border-radius:2px;color:#9C7A40}
+.qIn{display:block;width:100%;height:52px;box-sizing:border-box;padding:0 14px;background:#FBF9F4;border:1px solid #D3C8B6;border-radius:2px;
+  font-family:inherit;font-size:15px;color:#1F2A24;caret-color:#1F3B2D;transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
 .qIn[dir="ltr"]{text-align:right}
-.qIn[dir="ltr"]:placeholder-shown{text-align:right}
 textarea.qIn{height:auto;min-height:118px;padding:13px 14px;line-height:1.75;resize:vertical}
-.qIn::placeholder{color:rgba(245,240,230,.38)}
-.qIn:focus{outline:none;border-color:#D4B98A;box-shadow:0 0 0 3px rgba(212,185,138,.15)}
-.qIn:-webkit-autofill{-webkit-text-fill-color:#F5F0E6;-webkit-box-shadow:0 0 0 100px #24392D inset;transition:background-color 9999s}
-.qErr{margin:0;min-height:18px;font-size:12.5px;line-height:1.45;color:#F0A898}
-.qF.bad .qIn{border-color:#E0877A}.qF.bad .qIn:focus{box-shadow:0 0 0 3px rgba(224,135,122,.18)}
-.qSendErr{background:rgba(224,135,122,.12);border:1px solid rgba(224,135,122,.4);color:#F5D5CE;padding:12px 16px;font-size:14px}
-.qGo{align-self:center;min-height:54px;min-width:260px;margin-top:2px;box-shadow:0 12px 32px rgba(180,140,80,.3)}
-.qGo:hover{box-shadow:0 16px 36px rgba(180,140,80,.36)}
-.qMore{padding:4px 0;background:none;border:0;border-bottom:1px solid rgba(212,185,138,.55);color:#D4B98A;font:500 14px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
-.qMore:hover{border-bottom-color:#D4B98A}
-.qMore:focus-visible{outline:2px solid #D4B98A;outline-offset:3px}
+.qIn::placeholder{color:#9A968D}
+.qIn:focus{outline:none;border-color:#1F3B2D;box-shadow:0 0 0 3px rgba(31,59,45,.10)}
+.qErr{margin:0;min-height:18px;font-size:12.5px;line-height:1.45;color:#B3261E}
+.qF.bad .qIn{border-color:#B3261E}.qF.bad .qIn:focus{box-shadow:0 0 0 3px rgba(179,38,30,.12)}
+.qSendErr{background:#FBEDEA;border:1px solid #EFC9C1;color:#8A2E1F;padding:12px 16px;font-size:14px}
+.qGo{align-self:center;min-height:54px;min-width:260px;margin-top:2px}
+.qMore{padding:4px 0;background:none;border:0;border-bottom:1px solid rgba(156,122,64,.5);color:#7A6134;font:500 14px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.qMore:hover{color:#1F3B2D;border-bottom-color:#1F3B2D}
+.qMore:focus-visible{outline:2px solid #9C7A40;outline-offset:3px}
 /* sent: the card's body becomes the confirmation, in place */
 .qDone{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:30px;padding:12px 0 8px}
-.qDone h3{margin:6px 0 0;font-family:Amiri,serif;font-weight:400;font-size:clamp(30px,3.2vw,38px);line-height:1.2;color:#F5F0E6;outline:none}
-.qDoneRef{margin:0;font-size:15px;color:#C9D2CB}
-.qDoneRef b{font-weight:600;letter-spacing:1.5px;color:#D4B98A;font-size:18px;margin-inline-start:6px}
-.qDoneCall{margin:0 0 10px;font-size:15px;line-height:1.8;color:#C9D2CB}
-.qDoneCall b{font-weight:600;color:#F5F0E6}
+.qDone h3{margin:6px 0 0;font-family:Amiri,serif;font-weight:400;font-size:clamp(30px,3.2vw,38px);line-height:1.2;color:#1F3B2D;outline:none}
+.qDoneRef{margin:0;font-size:15px;color:#4F554F}
+.qDoneRef b{font-weight:600;letter-spacing:1.5px;color:#9C7A40;font-size:18px;margin-inline-start:6px}
+.qDoneCall{margin:0 0 10px;font-size:15px;line-height:1.8;color:#4F554F}
+.qDoneCall b{font-weight:600;color:#1F2A24}
 /* under the card: contacts, then how it works */
 .qContacts{list-style:none;margin:32px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 36px}
-.qContacts li{display:inline-flex;align-items:center;gap:8px;font-size:14.5px}
-.qIco{flex:none;color:#D4B98A}
-.qContacts .l{color:#8FA197}
-.qContacts .v{color:#F5F0E6;border-bottom:1px solid transparent;transition:border-color .3s}
-.qContacts a.v:hover{color:#F5F0E6;border-bottom-color:#D4B98A}
-.qHow{margin:18px auto 0;max-width:720px;text-align:center;font-size:13.5px;line-height:2;color:#A9B5AD}
+.qContacts li{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:#4F554F}
+.qIco{flex:none;color:#9C7A40}
+.qContacts .l{color:#4F554F}
+.qContacts .v{color:#1F2A24;border-bottom:1px solid transparent;transition:border-color .3s}
+.qContacts a.v:hover{color:#1F2A24;border-bottom-color:#9C7A40}
+.qHow{margin:18px auto 0;max-width:720px;text-align:center;font-size:13.5px;line-height:2;color:#4F554F}
 .qHow span:not(.qSr){white-space:nowrap}
-.qHow i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#D4B98A;vertical-align:middle;margin:0 12px}
+.qHow i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#9C7A40;vertical-align:middle;margin:0 12px}
 .qSr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:760px){
   .qGrid{grid-template-columns:minmax(0,1fr)}
