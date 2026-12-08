@@ -1,8 +1,9 @@
 "use client";
-import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { submitDoc, warmFirestore } from "@/lib/submitDoc";
 import { SHIPPING, FREE_SHIPPING_FROM, type Product } from "@/lib/products";
+import { latinDigits, orderStoreKey, type OrderSummary } from "@/lib/contact";
 import { useScrollLock } from "@/lib/scrollLock";
 import Overlays from "@/components/Overlays";
 
@@ -18,9 +19,12 @@ type Ctx = {
   addPicks: (id: string, picks: number[]) => void; buyNow: (id: string, picks: number[]) => void;
   cartOpen: boolean; justAdded: boolean; bump: boolean; openCart: () => void; closeCart: () => void;
   goCheckout: () => void;
+  /** Close whatever is open and take the customer to the products (scrolls on the home page, navigates elsewhere). */
+  goShop: () => void;
   menu: boolean; setMenu: (b: boolean) => void;
-  form: Checkout; setForm: (f: Partial<Checkout>) => void; err: string; sending: boolean; placeOrder: () => void;
-  thanks: boolean; thanksSub: string; showThanks: (sub: string) => void; dismissThanks: () => void;
+  /** Checkout fields. Validation lives in the checkout (on blur + on submit); placeOrder assumes they are valid. */
+  form: Checkout; setForm: (f: Partial<Checkout>) => void; err: string; sending: boolean; placeOrder: () => Promise<void>;
+  thanks: boolean; thanksSub: string; thanksRef: string; showThanks: (sub: string, ref?: string) => void; dismissThanks: () => void;
   inq: Inq; setInq: (i: Inq) => void;
 };
 
@@ -46,8 +50,8 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   const [sending, setSending] = useState(false);
   const [thanks, setThanks] = useState(false);
   const [thanksSub, setThanksSub] = useState("");
+  const [thanksRef, setThanksRef] = useState("");
   const [inq, setInq] = useState<Inq>("bulk");
-  const tt = useRef<ReturnType<typeof setTimeout>>(undefined);
   const bt = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // cart persistence
@@ -56,6 +60,15 @@ export default function ShopProvider({ children, products }: { children: ReactNo
     setLoaded(true);
   }, []);
   useEffect(() => { if (loaded) try { localStorage.setItem("naqawa-cart-v2", JSON.stringify(cart)); } catch {} }, [cart, loaded]);
+
+  // Every link to the corporate offer (#contact: hero CTA, nav, footer, menu) preselects the corporate tab of the enquiry
+  // form. Capture phase, so it runs before the link navigates; and a hard load of /#contact is covered on mount.
+  useEffect(() => {
+    if (window.location.hash === "#contact") setInq("corp");
+    const onClick = (e: MouseEvent) => { if ((e.target as Element | null)?.closest?.('a[href$="#contact"]')) setInq("corp"); };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   // scroll reveal fallback (reference: IntersectionObserver when animation-timeline: view() is unsupported)
   useEffect(() => {
@@ -72,7 +85,7 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   // lock page scroll under overlays without moving the page behind them
   useScrollLock(view !== null || menu || cartOpen);
 
-  useEffect(() => () => { clearTimeout(tt.current); clearTimeout(bt.current); }, []);
+  useEffect(() => () => clearTimeout(bt.current), []);
 
   const cartCount = cart.reduce((n, l) => n + l.qty, 0);
   const cartTotal = cart.reduce((n, l) => n + (byId(l.id).sizes[l.w]?.price ?? 0) * l.qty, 0);
@@ -88,11 +101,41 @@ export default function ShopProvider({ children, products }: { children: ReactNo
     return c;
   };
 
-  const showThanks = useCallback((sub: string) => {
-    setThanksSub(sub); setThanks(true);
-    clearTimeout(tt.current);
-    tt.current = setTimeout(() => setThanks(false), 4000);
-  }, []);
+  const goShop = () => {
+    setView(null); setCartOpen(false); setJustAdded(false); setMenu(false);
+    // after the scroll lock has released (it restores the old offset), go to the products
+    setTimeout(() => {
+      if (window.location.pathname === "/") document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      else router.push("/#products");
+    }, 50);
+  };
+
+  const placeOrder = async () => {
+    if (sending || !cart.length) return;
+    const f = form, ph = latinDigits(f.phone).replace(/\D/g, "");
+    setSending(true); setErr("");
+    try {
+      const lines = cart.map((l) => { const p = byId(l.id); return { productId: l.id, name: p.name, sizeLabel: p.sizes[l.w]?.label ?? "", quantity: l.qty, unitPrice: p.sizes[l.w]?.price ?? 0 }; });
+      const ref = await submitDoc("orders", {
+        name: f.name.trim(), phone: ph, address: f.address.trim(), area: f.area.trim(), governorate: f.governorate, notes: f.notes.trim(),
+        payment: "cod", // cash on delivery is the only method
+        cart: lines.map((l) => ({ productId: l.productId, sizeLabel: l.sizeLabel, quantity: l.quantity, unitPrice: l.unitPrice })),
+        subtotal: cartTotal, shipping: ship, total: cartTotal + ship,
+        status: "new",
+      });
+      // The confirmation page reads the order on the server; this copy covers the moment before that read is possible.
+      const summary: OrderSummary = {
+        id: ref.id, name: f.name.trim(), phone: ph, governorate: f.governorate, area: f.area.trim(), address: f.address.trim(),
+        lines: lines.map(({ name, sizeLabel, quantity, unitPrice }) => ({ name, sizeLabel, quantity, unitPrice })),
+        subtotal: cartTotal, shipping: ship, total: cartTotal + ship,
+      };
+      try { sessionStorage.setItem(orderStoreKey(ref.id), JSON.stringify(summary)); } catch {}
+      setView(null); setCart([]); setFormState(emptyForm);
+      router.push(`/order/${ref.id}`);
+    } catch {
+      setErr("حصلت مشكلة وإحنا بنبعت الطلب. جرّب تاني بعد شوية أو كلمنا على واتساب.");
+    } finally { setSending(false); }
+  };
 
   const value: Ctx = {
     cart, cartCount, cartTotal, ship,
@@ -109,32 +152,13 @@ export default function ShopProvider({ children, products }: { children: ReactNo
     openCart: () => { setCartOpen(true); setJustAdded(false); },
     closeCart: () => { setCartOpen(false); setJustAdded(false); },
     goCheckout: () => { warmFirestore(); setCartOpen(false); setJustAdded(false); setErr(""); setView("order"); },
+    goShop,
     menu, setMenu,
-    form, setForm: (f) => setFormState((s) => ({ ...s, ...f })), err, sending,
-    placeOrder: async () => {
-      if (sending) return;
-      const f = form, ph = f.phone.replace(/\s/g, "");
-      if (!cart.length) return setErr("السلة فاضية. اختار منتج الأول.");
-      if (!f.name.trim() || !ph || !f.address.trim()) return setErr("من فضلك اكتب الاسم ورقم الموبايل والعنوان عشان نقدر نوصلك.");
-      if (!/^01[0-9]{9}$/.test(ph)) return setErr("رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.");
-      setSending(true); setErr("");
-      try {
-        await submitDoc("orders", {
-          name: f.name.trim(), phone: ph, address: f.address.trim(), area: f.area.trim(), governorate: f.governorate, notes: f.notes.trim(),
-          payment: "cod", // cash on delivery is the only method
-          cart: cart.map((l) => { const p = byId(l.id); return { productId: l.id, sizeLabel: p.sizes[l.w]?.label ?? "", quantity: l.qty, unitPrice: p.sizes[l.w]?.price ?? 0 }; }),
-          subtotal: cartTotal, shipping: ship, total: cartTotal + ship,
-          status: "new",
-        });
-        setView(null); setCart([]); setFormState(emptyForm);
-        showThanks("هنكلمك قريب نأكد الطلب وميعاد التوصيل.");
-        if (pathname !== "/") router.push("/"); else window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch {
-        setErr("حصلت مشكلة وإحنا بنبعت الطلب. جرّب تاني بعد شوية أو كلمنا على واتساب.");
-      } finally { setSending(false); }
-    },
-    thanks, thanksSub, showThanks,
-    dismissThanks: () => { clearTimeout(tt.current); setThanks(false); },
+    form, setForm: (f) => setFormState((s) => ({ ...s, ...f })), err, sending, placeOrder,
+    // nothing closes on its own: the customer dismisses it
+    thanks, thanksSub, thanksRef,
+    showThanks: (sub, ref = "") => { setThanksSub(sub); setThanksRef(ref); setThanks(true); },
+    dismissThanks: () => setThanks(false),
     inq, setInq,
   };
   return (

@@ -237,8 +237,37 @@ button{font-family:inherit}
   mask-image:radial-gradient(circle closest-side at 50% 50%,#000 88%,transparent 100%)}
 @keyframes pdxBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-14px) rotate(1.4deg)}}
 .pdxMark{position:absolute;top:clamp(20px,3vw,34px);right:clamp(20px,3vw,40px);font-family:'Amiri',serif;font-weight:700;font-size:24px;color:#D4B98A}
-.pdxBuy{background:#F5F0E6;padding:clamp(34px,4.6vw,76px) clamp(24px,4vw,70px);order:1;display:flex;flex-direction:column;justify-content:center}
-@media(max-width:900px){.pdxBuy{order:2;justify-content:flex-start}}
+/* The ivory panel: content (.pdxBody) + the purchase bar (.pdxBar, sticky at the bottom). Desktop: the sheet is exactly one
+   screen tall and the ivory panel is the scroll container, so the bar is pinned to the panel's bottom edge. ≤900px: the whole
+   overlay scrolls and the same bar is pinned to the bottom of the screen. The panel itself has no padding: a sticky element
+   cannot enter its container's padding, so the bar would stop short of the bottom edge. */
+.pdxBuy{background:#F5F0E6;padding:0;order:1;display:flex;flex-direction:column;min-width:0}
+.pdxBody{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:clamp(28px,4vw,64px) clamp(24px,4vw,70px) 26px}
+@media(min-width:901px){
+  .pdx{overflow:hidden}
+  .pdxSheet{height:100vh;height:100dvh;min-height:0}
+  .pdxBuy{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D3C8B6 transparent}
+}
+@media(max-width:900px){.pdxBuy{order:2}.pdxBody{justify-content:flex-start;padding:30px 22px 22px}}
+.pdxBar{position:sticky;bottom:0;z-index:3;display:flex;flex-direction:column;gap:10px;background:#F5F0E6;border-top:1px solid #E0D6C5;
+  box-shadow:0 -16px 30px -22px rgba(31,42,36,.4);padding:14px clamp(24px,4vw,70px) calc(14px + env(safe-area-inset-bottom))}
+@media(max-width:900px){.pdxBar{padding-inline:22px}}
+/* "there is more below": a soft fade over the scrolling content, gone once it has been scrolled to its end */
+.pdxBar::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 1px);height:64px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(245,240,230,0),#F5F0E6 88%);transition:opacity .35s ease}
+.pdxBar.end::before{opacity:0}
+.pdxBarRow{display:flex;align-items:center;gap:18px}
+.pdxBar .pdxTotals{flex:1 1 auto;min-width:0;margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.pdxBar .pdxTotals .t{font-size:13px}
+.pdxBar .pdxTotals .v{font-size:28px;line-height:1.15;white-space:nowrap}
+.pdxBar .pdxMain{flex:1.5 1 0;min-height:54px}
+.pdxBar .pdxAlt{min-height:46px}
+.pdxCrumbs ol{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#7A7F78}
+.pdxCrumbs li+li::before{content:"/";margin-inline-end:6px;color:#BDB3A2}
+.pdxCrumbs a{color:#5C625C;border-bottom:1px solid transparent;transition:color .3s,border-color .3s}
+.pdxCrumbs a:hover{color:#1F3B2D;border-bottom-color:currentColor}
+.pdxCrumbs a:focus-visible{outline:2px solid #9C7A40;outline-offset:2px}
+.pdxCrumbs [aria-current]{color:#1F2A24}
 .pdxClose{position:fixed;top:clamp(18px,2.4vw,30px);left:clamp(18px,2.4vw,30px);width:44px;height:44px;padding:0;
   border-radius:50%;border:1px solid rgba(245,240,230,.3);background:transparent;color:#F5F0E6;
   display:grid;place-items:center;cursor:pointer;z-index:4;transition:background .4s ease,color .4s ease}
@@ -251,7 +280,7 @@ button{font-family:inherit}
 .pdxRule{height:1px;background:#E0D6C5;margin:0 0 22px}
 .pdxLabel{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#9C7A40;margin:0 0 10px}
 .pdxLabelRow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
-.pdxSizes{list-style:none;margin:0 0 22px;padding:0}
+.pdxSizes{list-style:none;margin:0 0 16px;padding:0}
 .pdxSize{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 10px;border-bottom:1px solid #E0D6C5;position:relative;cursor:pointer;transition:background .35s ease}
 .pdxSize:first-child{border-top:1px solid #E0D6C5}
 .pdxSize::before{content:"";position:absolute;top:0;bottom:0;right:0;width:2px;background:#9C7A40;transform:scaleY(0);transition:transform .4s cubic-bezier(.65,0,.2,1)}
@@ -267,8 +296,7 @@ button{font-family:inherit}
 .pdxTotals{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px}
 .pdxTotals .t{font-size:14px;color:#4F554F}
 .pdxTotals .v{font-family:'Amiri',serif;font-weight:700;font-size:30px;color:#1F2A24}
-.pdxShip{font-size:12.5px;color:#7A7F78;margin:0 0 22px}
-.pdxCta{display:flex;flex-direction:column;gap:10px;max-width:420px}
+.pdxShip{font-size:12.5px;color:#7A7F78;margin:0}
 .pdxB{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 24px;
   border-radius:2px;font:500 15.5px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer;
   position:relative;overflow:hidden;border:1px solid #1F3B2D;transition:color .5s cubic-bezier(.7,0,.2,1)}
@@ -282,7 +310,6 @@ button{font-family:inherit}
 .pdxAlt:hover{color:#F5F0E6}
 .pdxAlt:hover::before{transform:scaleX(1)}
 .pdxB[disabled]{opacity:.4;pointer-events:none}
-.pdxHint{font-size:12.5px;margin:10px 0 0;min-height:18px}
 .pdxB:focus-visible,.pdxStep button:focus-visible{outline:2px solid #9C7A40;outline-offset:2px}
 .pdxClose:focus-visible{outline:2px solid #D4B98A;outline-offset:3px}
 @media (hover:none){.pdxMain:hover::before,.pdxAlt:hover::before{transform:scaleX(0)}.pdxAlt:hover{color:#1F3B2D}.pdxClose:hover{background:transparent;color:#F5F0E6}}
@@ -387,3 +414,192 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .ftBar{display:flex;justify-content:space-between;margin-top:clamp(48px,6vw,80px);padding-top:clamp(20px,2.4vw,28px);border-top:1px solid rgba(245,240,230,.12);font-size:13px;color:#A9B5AD}
 @media (max-width: 900px){.ftGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ftBrand{grid-column:1 / -1}}
 @media (max-width: 560px){.ftGrid{grid-template-columns:1fr;gap:36px}.ftCol{padding-top:0}}
+
+/* ---- cart lines (on green): the drawer, and .sm in the checkout summary (name + size get the room, 28px stepper) ---- */
+.ln{display:flex;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(245,240,230,.12)}
+.lnImg{width:72px;height:72px;object-fit:cover;display:block;flex:none}
+.lnTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lnNm{font-family:Amiri,serif;font-size:22px;line-height:1.2}
+.lnSz{font-size:13px;line-height:1.5;color:#A9B5AD}
+.lnPr{font-size:14px;color:#E4DACA}
+.lnStep{display:flex;align-items:center;flex:none;border:1px solid rgba(245,240,230,.3)}
+.lnStep button{cursor:pointer;width:36px;height:36px;padding:0;background:none;border:0;color:#F5F0E6;font-size:18px;line-height:1}
+.lnStep button:disabled{opacity:.35;cursor:default}
+.lnStep span{min-width:30px;text-align:center;font-size:15px;color:#F5F0E6;font-variant-numeric:tabular-nums}
+.lnX{cursor:pointer;flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;background:none;border:0;color:#A9B5AD;transition:color .3s}
+.lnX:hover{color:#F5F0E6}
+.lnStep button:focus-visible,.lnX:focus-visible{outline:2px solid #D4B98A;outline-offset:1px}
+.ln.sm{gap:12px;padding:14px 0}
+.ln.sm .lnImg{width:52px;height:52px}
+.ln.sm .lnNm{font-size:19px}
+.ln.sm .lnSz{font-size:12.5px}
+.ln.sm .lnStep button{width:28px;height:28px;font-size:15px}
+.ln.sm .lnStep span{min-width:20px;font-size:13px}
+.ln.sm .lnX{width:28px;height:28px}
+
+/* ---- free-shipping nudge ---- */
+.nudge{display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5;color:#E4DACA}
+.nudgeBar{display:block;height:3px;background:rgba(245,240,230,.14);overflow:hidden}
+.nudgeBar i{display:block;height:100%;background:#D4B98A;transform-origin:right;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.nudge.free{color:#D4B98A}.nudge.free .nudgeBar{display:none}
+
+/* ---- empty cart ---- */
+.cartEmpty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:40px 32px}
+.cartEmptyH{margin:10px 0 0;font-family:Amiri,serif;font-size:28px}
+.cartEmptyP{margin:0 0 16px;font-size:15px;line-height:1.8;color:#A9B5AD}
+
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* ---- checkout (components/Checkout.tsx) ---- */
+.co{position:fixed;inset:0;z-index:57;background:#F5F0E6;color:#1F2A24;overflow-y:auto;direction:ltr;animation:dIn .4s ease both;--coPad:clamp(20px,5vw,80px)}
+.coIn{direction:rtl;min-height:100%;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr)}
+.coMain{min-width:0;padding:30px var(--coPad) 72px}
+.coTop{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.coLogo{font-family:Amiri,serif;font-weight:700;font-size:30px;color:#1F3B2D}
+.coBack{display:inline-flex;align-items:center;min-height:44px;padding:0;background:none;border:0;border-bottom:1px solid #1F3B2D;color:#1F3B2D;font-size:14px;cursor:pointer}
+.coHead{padding:48px 0 16px;display:flex;flex-direction:column;gap:6px}
+.coHead>span{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#7A6134}
+.coHead h2{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(36px,4.6vw,58px);line-height:1.2;color:#1F3B2D}
+.coLegend{margin:4px 0 0;font-size:13px;color:#6A6F68}
+.coReq{color:#9C7A40;font-weight:700;margin-inline-start:3px}
+.coOpt{font-weight:400;font-size:12.5px;color:#7A7F78;margin-inline-start:6px}
+.coForm{display:flex;flex-direction:column}
+.coGrp{border:0;margin:0;padding:28px 0 18px;border-top:1px solid #E3DACB;min-width:0}
+.coGrp legend{float:right;width:100%;padding:0;margin:0 0 20px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.coGrp legend+*{clear:both}
+.coGrp legend span{font-family:Amiri,serif;font-weight:700;font-size:26px;color:#1F3B2D}
+.coGrp legend i{font-style:normal;font-family:'Cormorant Garamond',serif;letter-spacing:4px;font-size:12px;color:#7A6134}
+.coGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 18px}
+.coF{display:flex;flex-direction:column;gap:8px;min-width:0}
+.coF.wide{grid-column:1 / -1}
+.coF label{font-size:13.5px;font-weight:500;color:#4F554F}
+.coErr{margin:0;min-height:20px;font-size:12.5px;line-height:1.55;color:#B3261E}
+.coF.bad .fld,.coF.bad .fld:focus{border-color:#B3261E;box-shadow:inset 0 0 0 1px #B3261E;background:#FFF8F7}
+.coPay{display:flex;flex-direction:column;gap:4px;padding:22px 0 0;border-top:1px solid #E3DACB}
+.coPay span:first-child{font-size:15px;font-weight:500;color:#1F3B2D}
+.coPay span:last-child{font-size:13px;line-height:1.8;color:#6A6F68}
+/* the summary column stretches to the page height (green all the way down); its contents stick to the top of the screen */
+.coSide{background:#1F3B2D;color:#F5F0E6;min-width:0}
+.coSideIn{position:sticky;top:0;max-height:100vh;max-height:100dvh;overflow-y:auto;box-sizing:border-box;padding:clamp(28px,3.4vw,48px) clamp(24px,3.4vw,44px) 32px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin;scrollbar-color:rgba(245,240,230,.2) transparent}
+.coSideHead{display:flex;justify-content:space-between;align-items:baseline;margin-top:30px}
+.coSideHead span:first-child{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
+.coSideHead span:last-child{font-size:13px;color:#A9B5AD}
+.coLines{border-top:1px solid rgba(245,240,230,.12)}
+.coAdd{align-self:flex-start;background:none;border:0;border-bottom:1px solid rgba(212,185,138,.6);color:#D4B98A;font-size:14px;padding:0 0 3px;cursor:pointer}
+.coEmpty{padding:24px 0 8px;display:flex;flex-direction:column;gap:12px}
+.coEmpty span{font-family:Amiri,serif;font-size:26px}
+.coEmpty button{align-self:flex-start;background:none;border:0;border-bottom:1px solid #D4B98A;color:#D4B98A;padding:0 0 4px;font-size:15px;cursor:pointer}
+.coTot,.ocTot{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid rgba(245,240,230,.15);font-size:15px}
+.coTot>div,.ocTot>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.coTot>div>span:first-child,.ocTot>div>span:first-child{color:#C9D2CB}
+.coTot .g,.ocTot .g{padding-top:14px;border-top:1px solid rgba(245,240,230,.15)}
+.coTot .g span:first-child,.ocTot .g span:first-child{color:#F5F0E6}
+.coTot .v,.ocTot .v{font-family:Amiri,serif;font-size:32px;line-height:1.1;color:#D4B98A}
+.coGo{width:100%}
+.coShipNote{margin:0;font-size:13px;line-height:1.6;color:#A9B5AD;text-align:center}
+.coLeft{margin:-4px 0 0;font-size:13px;color:#F3C9BF;text-align:center}
+.coSendErr{border-right:2px solid #E8A08F;padding:4px 14px;font-size:14px;line-height:1.8;color:#F3C9BF}
+.coSum,.coBar{display:none}
+@media (max-width:900px){
+  .coIn{grid-template-columns:minmax(0,1fr)}
+  .coSide{display:none}
+  .coMain{padding-top:18px;padding-bottom:0}
+  /* the order, one line, at the top */
+  .coSum{display:block;margin:16px calc(-1 * var(--coPad)) 0;background:#1F3B2D;color:#F5F0E6}
+  .coSumBtn{width:100%;display:flex;align-items:center;gap:12px;min-height:58px;padding:0 var(--coPad);background:none;border:0;color:inherit;cursor:pointer;font-size:15px;text-align:right}
+  .coSumBtn svg:first-child{color:#D4B98A;flex:none}
+  .coSumTx{flex:1;font-weight:500}
+  .coSumMore{font-size:13px;color:#D4B98A}
+  .coChev{flex:none;color:#D4B98A;transition:transform .3s ease}
+  .coSumBtn[aria-expanded="true"] .coChev{transform:rotate(180deg)}
+  .coSumBtn:focus-visible{outline:2px solid #D4B98A;outline-offset:-4px}
+  .coSumBody{display:flex;flex-direction:column;gap:14px;padding:0 var(--coPad) 22px;border-top:1px solid rgba(245,240,230,.12)}
+  .coSumBody[hidden]{display:none}
+  .coHead{padding-top:30px}
+  /* total + confirm, pinned to the bottom of the screen */
+  .coBar{display:flex;flex-direction:column;gap:8px;position:sticky;bottom:0;z-index:2;margin:26px calc(-1 * var(--coPad)) 0;
+    padding:12px var(--coPad) calc(10px + env(safe-area-inset-bottom));background:#F5F0E6;border-top:1px solid #E0D6C5;box-shadow:0 -16px 30px -22px rgba(31,42,36,.4)}
+  .coBarRow{display:flex;align-items:center;gap:16px}
+  .coBarTot{display:flex;flex-direction:column;flex:none}
+  .coBarTot span{font-size:12.5px;color:#6A6F68}
+  .coBarTot b{font-family:Amiri,serif;font-weight:700;font-size:26px;line-height:1.15;color:#1F3B2D;white-space:nowrap}
+  .coBar .coGo{flex:1;width:auto;min-height:52px}
+  .coBar .coShipNote{color:#6A6F68;font-size:12.5px}
+  .coBar .coSendErr{color:#8A2E1F;border-right-color:#B3261E;background:#FBEDEA}
+}
+
+/* ---- order confirmation page (/order/[id], components/OrderConfirmed.tsx) ---- */
+.oc{background:#1F3B2D;color:#F5F0E6;min-height:100vh;padding:0 20px 110px}
+.ocCard{max-width:620px;margin:0 auto;padding-top:clamp(36px,6vw,72px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.ocTick{animation:popIn .7s cubic-bezier(.2,.9,.25,1.15) both}
+.ocUp{animation:upIn .6s cubic-bezier(.2,.7,.2,1) both}
+.ocEn{font-family:'Cormorant Garamond',serif;letter-spacing:8px;font-size:13px;color:#D4B98A;margin-top:6px}
+.ocH{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(40px,6vw,58px);line-height:1.2}
+.ocP{margin:0;font-size:16px;line-height:1.9;color:#C9D2CB}
+.ocRef{margin:0;font-size:16px;color:#E4DACA}
+.ocRef b,.ocP b{font-weight:600;letter-spacing:1.5px;color:#D4B98A;font-size:20px;margin-inline-start:6px}
+.ocBody{width:100%;display:flex;flex-direction:column;gap:16px;margin-top:18px;text-align:right}
+.ocCall{margin:0;text-align:center;padding:16px 18px;border:1px solid rgba(212,185,138,.4);background:rgba(212,185,138,.08);font-size:16px;line-height:1.8}
+.ocCall b{font-weight:600;color:#D4B98A;letter-spacing:.5px}
+.ocSec{background:rgba(245,240,230,.04);border:1px solid rgba(245,240,230,.1);padding:18px 22px 20px}
+.ocLines{list-style:none;margin:0 0 4px;padding:0}
+.ocLines li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid rgba(245,240,230,.1)}
+.ocLines li:first-child{padding-top:2px}
+.ocLines .nm{display:flex;flex-direction:column;gap:2px;font-family:Amiri,serif;font-size:21px;line-height:1.25}
+.ocLines small{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:13px;color:#A9B5AD}
+.ocLines .pr{white-space:nowrap;font-size:15px}
+.ocTot{border-top:0}
+.ocAddr{display:flex;flex-direction:column;gap:3px;font-size:15px;line-height:1.7}
+.ocLab{font-size:12.5px;color:#D4B98A;margin-bottom:4px}
+.ocAddr .mut{color:#A9B5AD;font-size:14px}
+.ocWa{margin:0;text-align:center;font-size:15px;color:#C9D2CB}
+.ocWa a{border-bottom:1px solid rgba(212,185,138,.6);padding-bottom:1px}
+.ocCtas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
+@media (prefers-reduced-motion: reduce){.drawC,.drawK{stroke-dashoffset:0}}
+
+/* ---- home: «رحلة البلحة» (components/home/Craft.tsx), capped to fit a 1280×720 screen ---- */
+.cr{position:relative;background:#F5F0E6;color:#1F2A24}
+.crAnchor{position:absolute;top:0;right:0}
+.crIn{max-width:1280px;margin:0 auto;padding:clamp(56px,6vw,76px) clamp(20px,4vw,64px);display:flex;flex-wrap:wrap;align-items:center;gap:clamp(32px,5vw,72px)}
+.crTx{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.crEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#7A6134}
+.cr h2{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(36px,4vw,54px);line-height:1.2;color:#1F3B2D}
+.crLead{margin:0;max-width:540px;font-size:16.5px;line-height:1.9;color:#4F554F}
+.crSteps{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;border-bottom:1px solid #E0D6C5}
+.crSteps li{display:flex;align-items:baseline;gap:12px;padding:14px 0;border-top:1px solid #E0D6C5}
+.crSteps .n{font-family:'Cormorant Garamond',serif;font-size:18px;color:#9C7A40;min-width:22px}
+.crSteps .b{display:flex;flex-direction:column;gap:2px}
+.crSteps b{font-size:16px;font-weight:600;color:#1F3B2D}
+.crSteps .b span{font-size:14px;line-height:1.6;color:#5C625C}
+.crPromise{margin:6px 0 0;font-family:Amiri,serif;font-size:21px;line-height:1.5;color:#1F3B2D}
+.crVid{flex:1.2 1 440px;min-width:0;position:relative;aspect-ratio:16 / 10;max-height:min(440px,62vh);overflow:hidden;background:#1F3B2D;box-shadow:0 50px 100px -50px rgba(31,59,45,.55)}
+@media (max-width:520px){.crSteps{grid-template-columns:minmax(0,1fr)}.crVid{max-height:none}}
+
+/* ---- home: corporate offer strip + quote form (components/home/OrderForm.tsx) ---- */
+.ordSec{background:#F5F0E6;color:#1F2A24}
+.ordWrap{max-width:1240px;margin:0 auto;padding:clamp(48px,6vw,88px) clamp(16px,4vw,56px) clamp(64px,8vw,120px)}
+.corpStrip{position:relative;min-height:260px;display:flex;overflow:hidden;background:#1F3B2D;color:#F5F0E6;scroll-margin-top:84px}
+.corpStrip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.corpShade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(16,32,23,.9) 0%,rgba(16,32,23,.66) 45%,rgba(16,32,23,.22) 100%)}
+.corpIn{position:relative;box-sizing:border-box;max-width:640px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:28px clamp(24px,4vw,56px)}
+.corpEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
+.corpChip{display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border:1px solid #D4B98A;background:rgba(212,185,138,.14);font-size:15px}
+.corpChip b{font-family:Amiri,serif;font-weight:700;font-size:22px;color:#D4B98A}
+.corpLine{margin:0;font-family:Amiri,serif;font-size:clamp(20px,2vw,26px);line-height:1.5;color:#F5F0E6}
+.corpPick{background:none;border:0;border-bottom:1px solid rgba(212,185,138,.6);color:#D4B98A;font-size:14px;padding:2px 0;cursor:pointer}
+.corpPick:focus-visible{outline:2px solid #D4B98A;outline-offset:3px}
+#order{scroll-margin-top:68px}
+
+/* ---- home carousel: the price of the product in the centre ---- */
+.pcMeta{min-height:196px}
+.pcFrom{margin:-8px 0 18px;font-size:14px;color:#C9D2CB}
+.pcFrom b{font-family:Amiri,serif;font-weight:700;font-size:22px;color:#D4B98A;margin-inline-start:4px}
+
+/* ---- floating WhatsApp, bottom-left on every page. --dockH lifts it over a bottom purchase bar (product page, phones) ---- */
+.waFab,.waFab:hover{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(16px + var(--dockH,0px) + env(safe-area-inset-bottom));z-index:55;
+  width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#1F3B2D;color:#F5F0E6;
+  border:1px solid rgba(212,185,138,.55);box-shadow:0 14px 30px -12px rgba(0,0,0,.55);transition:transform .35s ease,background .35s ease,bottom .3s ease}
+.waFab:hover{transform:translateY(-3px);background:#24452F}
+.waFab:focus-visible{outline:2px solid #D4B98A;outline-offset:3px}
+@media print{.waFab{display:none}}
+#craft{scroll-margin-top:68px}

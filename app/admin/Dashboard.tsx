@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import AdminNav, { type Section } from "./AdminNav";
 import { loadDashboard, updateOrderStatus } from "./actions";
 import type { AdminInquiry, AdminOrder } from "@/lib/adminData";
+import { orderRef as ref } from "@/lib/contact";
 
 /* ================= formatting ================= */
 
@@ -31,7 +32,7 @@ function relTime(ms: number, now: number) {
   return new Date(ms).toLocaleDateString("ar-EG", { day: "numeric", month: "short", year: "numeric" });
 }
 const exact = (ms: number) => (ms ? new Date(ms).toLocaleString("ar-EG", { dateStyle: "full", timeStyle: "short" }) : "—");
-const ref = (id: string) => "#" + id.slice(0, 6).toUpperCase();
+// the short number (#536U5T) is shared with the customer-facing confirmation: lib/contact.ts
 
 /** wa.me wants the international number: 01xxxxxxxxx → 201xxxxxxxxx. */
 function waLink(phone: string, text: string) {

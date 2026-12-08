@@ -4,6 +4,7 @@ import { submitDoc, warmFirestore } from "@/lib/submitDoc";
 import { st } from "@/lib/st";
 import { resizeLogo, readDataUrl } from "@/lib/resizeLogo";
 import { useShop } from "@/components/ShopProvider";
+import { PHONE_DISPLAY, orderRef } from "@/lib/contact";
 
 const lab = "display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; color: #3E443E";
 
@@ -40,7 +41,7 @@ export default function OrderForm() {
     } catch (x) {
       setLogo(null); input.value = "";
       setErr(x instanceof Error && x.message === "big"
-        ? "الملف ده أكبر من ٧٠٠ كيلوبايت. ابعتلنا اللوجو على واتساب 0101 234 5678 أو ارفع نسخة PNG أو JPG."
+        ? "الملف ده أكبر من ٧٠٠ كيلوبايت. ابعتلنا اللوجو على واتساب " + PHONE_DISPLAY + " أو ارفع نسخة PNG أو JPG."
         : "ما قدرناش نقرا الملف ده. جرّب ملف PNG أو JPG، أو ابعت اللوجو على واتساب.");
     }
   };
@@ -62,8 +63,8 @@ export default function OrderForm() {
         doc.logo = logo!.data;
         doc.logoName = logo!.name;
       } else { doc.variety = f.variety.trim(); doc.quantity = f.quantity.trim(); }
-      await submitDoc("inquiries", doc);
-      showThanks("هنكلمك قريب بعرض السعر.");
+      const ref = await submitDoc("inquiries", doc);
+      showThanks("هنكلمك قريب بعرض السعر.", orderRef(ref.id));
       setF({ name: "", phone: "", org: "", email: "", variety: "", quantity: "", packages: "", deliveryDate: "", notes: "" });
       setLogo(null);
     } catch {
@@ -74,8 +75,20 @@ export default function OrderForm() {
   const types = [{ id: "bulk" as const, t: "كميات كبيرة" }, { id: "corp" as const, t: "هدايا شركات" }];
   const logoLabel = logo ? "✓ " + logo.name : "ارفع لوجو شركتك";
   return (
-    <section id="order" style={st("background: #F5F0E6; color: #1F2A24")}>
-      <div style={st("max-width: 1240px; margin: 0 auto; padding: 130px clamp(16px, 4vw, 56px)")}>
+    <section id="order" className="ordSec">
+      <div className="ordWrap">
+        {/* the Ramadan corporate offer, folded into the top of the quote form (it used to be a section of its own) */}
+        <div id="contact" className="corpStrip sr">
+          <img className="bgA" src="/images/corporate/corporate-1.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <img className="bgB" src="/images/corporate/corporate-2.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <div className="corpShade" aria-hidden="true" />
+          <div className="corpIn">
+            <span className="corpEn">RAMADAN GIFTING</span>
+            <span className="corpChip"><b>خصم ١٠٪</b>على هدايا الشركات</span>
+            <p className="corpLine">باكدجات هدايا رمضان فاخرة بلوجو شركتك، من عشرات لآلاف، ونسلّمها قبل رمضان.</p>
+            {!corp && <button type="button" className="corpPick" onClick={() => { setInq("corp"); setErr(""); }}>اطلب عرض للشركات ↓</button>}
+          </div>
+        </div>
         <div className="sr" style={st("display: flex; flex-wrap: wrap; background: #FFFFFF; box-shadow: 0 50px 100px -50px rgba(31,59,45,.45); overflow: hidden")}>
           <aside style={st("flex: 1 1 340px; min-width: 0; background: radial-gradient(ellipse 80% 60% at 80% 0%, rgba(212,185,138,0.16), transparent 70%), #1F3B2D; color: #F5F0E6; padding: clamp(32px, 4vw, 56px); display: flex; flex-direction: column; gap: 30px")}>
             <div style={st("display: flex; flex-direction: column; gap: 14px")}>
@@ -84,13 +97,9 @@ export default function OrderForm() {
               <p style={st("margin: 0; font-size: 16px; line-height: 2; color: #C9D2CB")}>للكميات الكبيرة أو هدايا الشركات. ابعتلنا التفاصيل وهنرد عليك بعرض سعر.</p>
             </div>
             <div style={st("display: flex; flex-direction: column; gap: 18px")}>
-              <div style={st("display: flex; align-items: center; gap: 14px")}><Icon><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"></path><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.5 1.7c-3.6.3-7.9-4-7.6-7.6l1.7-.5 1 2z"></path></Icon><span style={st("display: flex; flex-direction: column; gap: 2px")}><span style={st("font-size: 13px; color: #A9B5AD")}>واتساب</span><span style={st("font-size: 16px; color: #F5F0E6")}><span dir="ltr">0101 234 5678</span></span></span></div>
+              <div style={st("display: flex; align-items: center; gap: 14px")}><Icon><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"></path><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.5 1.7c-3.6.3-7.9-4-7.6-7.6l1.7-.5 1 2z"></path></Icon><span style={st("display: flex; flex-direction: column; gap: 2px")}><span style={st("font-size: 13px; color: #A9B5AD")}>واتساب</span><span style={st("font-size: 16px; color: #F5F0E6")}><span dir="ltr">{PHONE_DISPLAY}</span></span></span></div>
               <div style={st("display: flex; align-items: center; gap: 14px")}><Icon><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="M3 7l9 6 9-6"></path></Icon><span style={st("display: flex; flex-direction: column; gap: 2px")}><span style={st("font-size: 13px; color: #A9B5AD")}>إيميل</span><span style={st("font-size: 16px; color: #F5F0E6")}>hello@naqawa.com</span></span></div>
               <div style={st("display: flex; align-items: center; gap: 14px")}><Icon><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></Icon><span style={st("display: flex; flex-direction: column; gap: 2px")}><span style={st("font-size: 13px; color: #A9B5AD")}>مواعيد الرد</span><span style={st("font-size: 16px; color: #F5F0E6")}>يوميًا من ١٠ ص لـ ١٠ م</span></span></div>
-            </div>
-            <div style={st("margin-top: auto; display: flex; gap: 14px; align-items: center; padding: 18px; border: 1px solid rgba(212,185,138,0.4); background: rgba(212,185,138,0.08)")}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4B98A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13"></rect><path d="M3 12h18M12 8v13"></path><path d="M12 8c-2-4-6-4-6-1s6 1 6 1zM12 8c2-4 6-4 6-1s-6 1-6 1z"></path></svg>
-              <span style={st("font-size: 15px; line-height: 1.7")}><span style={st("color: #D4B98A; font-weight: 600")}>خصم ١٠٪</span> على باكدجات هدايا رمضان للشركات</span>
             </div>
           </aside>
           <form style={st("flex: 1.5 1 440px; min-width: 0; padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: 26px")} onSubmit={(e) => e.preventDefault()} onFocus={warmFirestore}>

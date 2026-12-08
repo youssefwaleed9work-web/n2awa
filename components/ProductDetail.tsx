@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { money } from "@/lib/st";
 import { useScrollLock } from "@/lib/scrollLock";
@@ -57,6 +58,39 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
     return () => window.removeEventListener("keydown", k);
   }, []);
 
+  // The purchase bar is sticky at the bottom of the ivory panel (desktop: the panel scrolls; ≤900px: the page scrolls and the
+  // bar sits on the bottom of the screen). A fade above it says "there is more below" until the content has been scrolled
+  // to its end. On phones the bar's height is published as --dockH so the floating WhatsApp button rides above it.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(true);
+  useEffect(() => {
+    const root = rootRef.current, end = endRef.current, bar = barRef.current;
+    if (!root || !end || !bar) return;
+    const html = document.documentElement;
+    const narrow = window.matchMedia("(max-width: 900px)");
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const b = bar.getBoundingClientRect();
+      setAtEnd(end.getBoundingClientRect().top <= b.top + 2);
+      if (narrow.matches) html.style.setProperty("--dockH", Math.round(b.height) + "px"); else html.style.removeProperty("--dockH");
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    root.addEventListener("scroll", queue, { capture: true, passive: true });
+    window.addEventListener("resize", queue);
+    const ro = new ResizeObserver(queue);
+    ro.observe(bar); ro.observe(end.parentElement ?? end);
+    queue();
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect();
+      root.removeEventListener("scroll", queue, { capture: true });
+      window.removeEventListener("resize", queue);
+      html.style.removeProperty("--dockH");
+    };
+  }, []);
+
   const step = (i: number, d: number) => setPicks((p) => { const n = p.slice(); n[i] = Math.max(0, Math.min(99, (n[i] ?? 0) + d)); return n; });
   const boxes = picks.reduce((a, b) => a + b, 0);
   const total = picks.reduce((a, q, i) => a + q * (cur.sizes[i]?.price ?? 0), 0);
@@ -72,12 +106,12 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
     if (mode === "overlay") router.back(); else setPicks(firstPick(cur.sizes.length));
   };
 
-  // entrance order: eyebrow, name, lead, notes, rule, size list, total, buttons
+  // entrance order: crumbs, eyebrow, name, lead, notes, rule, size list, shipping line
   let k = 0;
-  const sEyebrow = k++, sName = k++, sLead = k++, sNotes = cur.notes ? k++ : -1, sRule = k++, sSizes = k++, sTotal = k++, sCta = k++;
+  const sCrumbs = k++, sEyebrow = k++, sName = k++, sLead = k++, sNotes = cur.notes ? k++ : -1, sRule = k++, sSizes = k++, sShip = k++;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={cur.name} className={"pdx" + (closing ? " closing" : "")} data-mode={mode}>
+    <div ref={rootRef} role="dialog" aria-modal="true" aria-label={cur.name} className={"pdx" + (closing ? " closing" : "")} data-mode={mode}>
       <button type="button" className="pdxClose" onClick={close} aria-label="إغلاق">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
       </button>
@@ -90,42 +124,52 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
         </section>
 
         <section className="pdxBuy">
-          <div className="pdxEyebrow pdxIn" style={slot(sEyebrow)}>{cur.latin}</div>
-          <h1 className="pdxIn" style={slot(sName)}>{cur.name}</h1>
-          <p className="pdxLead pdxIn" style={slot(sLead)}>{cur.lead}</p>
-          {cur.notes && <p className="pdxNotes pdxIn" style={slot(sNotes)}>{cur.notes}</p>}
-          <div className="pdxRule pdxIn" style={slot(sRule)} />
+          <div className="pdxBody">
+            <nav className="pdxCrumbs pdxIn" style={slot(sCrumbs)} aria-label="مسار التصفح">
+              <ol>
+                <li><Link href="/">الرئيسية</Link></li>
+                <li><Link href="/products">المنتجات</Link></li>
+                <li aria-current="page">{cur.name}</li>
+              </ol>
+            </nav>
+            <div className="pdxEyebrow pdxIn" style={slot(sEyebrow)}>{cur.latin}</div>
+            <h1 className="pdxIn" style={slot(sName)}>{cur.name}</h1>
+            <p className="pdxLead pdxIn" style={slot(sLead)}>{cur.lead}</p>
+            {cur.notes && <p className="pdxNotes pdxIn" style={slot(sNotes)}>{cur.notes}</p>}
+            <div className="pdxRule pdxIn" style={slot(sRule)} />
 
-          <div className="pdxLabelRow pdxIn" style={slot(sSizes)}><div className="pdxLabel">اختار الحجم والكمية</div></div>
-          <ul className="pdxSizes">
-            {cur.sizes.map((s, i) => {
-              const q = picks[i] ?? 0;
-              return (
-                <li key={s.label + i} className={"pdxSize pdxIn" + (q > 0 ? " on" : "")} style={slot(sSizes, i)} onClick={(e) => { if (!(e.target as Element).closest("button") && !q) step(i, 1); }}>
-                  <span className="nm">{s.label}</span>
-                  <span className="pr">{money(s.price)}</span>
-                  <span className="pdxStep">
-                    <button type="button" onClick={() => step(i, -1)} aria-label={"أقل " + s.label}>–</button>
-                    <span className={"q" + (q === 0 ? " zero" : "")} aria-live="polite">{q.toLocaleString("ar-EG")}</span>
-                    <button type="button" onClick={() => step(i, 1)} aria-label={"أكتر " + s.label}>+</button>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="pdxIn" style={slot(sTotal)}>
-            <div className="pdxTotals">
-              <span className="t">{boxes ? boxes.toLocaleString("ar-EG") + " علبة" : "مفيش علب متحددة"}</span>
-              <span className="v">{money(total)}</span>
-            </div>
-            <p className="pdxShip">{shipLine}</p>
+            <div className="pdxLabelRow pdxIn" style={slot(sSizes)}><div className="pdxLabel">اختار الحجم والكمية</div></div>
+            <ul className="pdxSizes">
+              {cur.sizes.map((s, i) => {
+                const q = picks[i] ?? 0;
+                return (
+                  <li key={s.label + i} className={"pdxSize pdxIn" + (q > 0 ? " on" : "")} style={slot(sSizes, i)} onClick={(e) => { if (!(e.target as Element).closest("button") && !q) step(i, 1); }}>
+                    <span className="nm">{s.label}</span>
+                    <span className="pr">{money(s.price)}</span>
+                    <span className="pdxStep">
+                      <button type="button" onClick={() => step(i, -1)} aria-label={"أقل " + s.label}>–</button>
+                      <span className={"q" + (q === 0 ? " zero" : "")} aria-live="polite">{q.toLocaleString("ar-EG")}</span>
+                      <button type="button" onClick={() => step(i, 1)} aria-label={"أكتر " + s.label}>+</button>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="pdxShip pdxIn" style={slot(sShip)}>{shipLine}</p>
+            <div ref={endRef} aria-hidden="true" />
           </div>
-          <div className="pdxCta pdxIn" style={slot(sCta)}>
-            <button type="button" className="pdxB pdxMain" disabled={!boxes} onClick={onAdd}><span>أضف للسلة</span></button>
+
+          {/* always on screen: sticky at the bottom of the panel (desktop) or of the screen (≤900px) */}
+          <div ref={barRef} className={"pdxBar" + (atEnd ? " end" : "")}>
+            <div className="pdxBarRow">
+              <div className="pdxTotals">
+                <span className="t">{boxes ? boxes.toLocaleString("ar-EG") + " علبة" : "اختار حجم"}</span>
+                <span className="v" aria-live="polite">{money(total)}</span>
+              </div>
+              <button type="button" className="pdxB pdxMain" disabled={!boxes} onClick={onAdd}><span>أضف للسلة</span></button>
+            </div>
             <button type="button" className="pdxB pdxAlt" disabled={!boxes} onClick={onBuy}><span>اشتري دلوقتي</span></button>
           </div>
-          <p className="pdxHint" aria-hidden="true" />
         </section>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PHONE_DISPLAY, waHref } from "@/lib/contact";
 
 // Layout and type live in globals.css (.ft*): brand + three link columns on one row, stacking on smaller screens.
 export default function Footer() {
@@ -19,13 +20,12 @@ export default function Footer() {
       </nav>
       <nav className="ftCol" aria-label="نقاوة">
         <h2 className="ftH">نقاوة</h2>
-        <Link href="/#about" className="ftA">ليه نقاوة</Link>
         <Link href="/#craft" className="ftA">رحلتنا</Link>
         <Link href="/#order" className="ftA">اطلب عرض سعر</Link>
       </nav>
       <div className="ftCol">
         <h2 className="ftH">تواصل</h2>
-        <a href="https://wa.me/201012345678" className="ftA" dir="ltr" target="_blank" rel="noopener noreferrer">0101 234 5678</a>
+        <a href={waHref()} className="ftA" dir="ltr" target="_blank" rel="noopener noreferrer">{PHONE_DISPLAY}</a>
         <a href="mailto:hello@naqawa.com" className="ftA" dir="ltr">hello@naqawa.com</a>
         <span className="ftT">يوميًا من ١٠ ص لـ ١٠ م</span>
       </div>

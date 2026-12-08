@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cardImage, detailImage } from "@/lib/cardImage";
 import type { Product } from "@/lib/products";
+import { money } from "@/lib/st";
 
 /**
  * Home «منتجاتنا»: centre-stage carousel (reference/products-carousel.html).
@@ -164,6 +165,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
           <div className="pcLatin">{txt.latin}</div>
           <div className="pcAr">{txt.name}</div>
           <p>{txt.short}</p>
+          {txt.sizes.length > 0 && <div className="pcFrom">{txt.sizes.length > 1 ? "يبدأ من " : ""}<b>{money(Math.min(...txt.sizes.map((s) => s.price)))}</b></div>}
         </div>
         <Link href={href} scroll={false} className="pcBtn" data-cut={detailImage(active.img)} draggable={false}>
           <span>استكشف المنتج</span><ArrowL />

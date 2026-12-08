@@ -6,6 +6,7 @@ import Intro from "@/components/Intro";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PerfBits from "@/components/PerfBits";
+import WhatsAppFab from "@/components/WhatsAppFab";
 
 export const revalidate = 300;
 
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children, modal }: { children: ReactN
         {children}
         <Footer />
         {modal}
+        <WhatsAppFab />
         <PerfBits />
       </ShopProvider>
     </div>
