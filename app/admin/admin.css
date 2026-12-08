@@ -89,7 +89,7 @@
 .adTable > tbody > tr:last-child > td{border-bottom:0}
 .adTable col.w-ref{width:120px}.adTable col.w-cust{width:200px}.adTable col.w-addr{width:200px}.adTable col.w-total{width:120px}
 .adTable col.w-status{width:140px}.adTable col.w-acts4{width:172px}.adTable col.w-acts3{width:134px}
-.adTable col.w-type{width:96px}.adTable col.w-org{width:170px}.adTable col.w-logo{width:88px}.adTable col.w-date{width:120px}
+.adTable col.w-type{width:96px}.adTable col.w-date{width:120px}
 
 .adR td > span,.adR td > a{display:block}
 .adRef{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600;letter-spacing:.3px;text-align:right}
@@ -121,10 +121,10 @@
 /* enquiry bits */
 .adType{display:inline-flex!important;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;width:fit-content}
 .adType.bulk{background:#4A6FA524;color:#2F4F80}.adType.corp{background:#B8912F24;color:#7A5E1C}
-.adThumb{appearance:none;cursor:zoom-in;width:56px;height:56px;padding:0;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden;display:flex!important;align-items:center;justify-content:center}
-.adThumb img{width:100%;height:100%;object-fit:contain;display:block}
-.adThumb.file{cursor:pointer;font-size:11px;font-weight:700;color:var(--muted)!important;background:#FAFAF8}
-.adNoLogo{font-size:12.5px;color:var(--muted)}
+/* enquiries: the order details are the main column (two lines in the row, the full text in the expanded row) */
+.adClamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.6}
+.adXGrid .adXWide{grid-column:1 / -1}
+.adFull{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
 
 /* expanded row */
 .adX > td{padding:22px!important;background:#FBFAF8;box-shadow:inset 0 1px 0 var(--hair);border-bottom:1px solid var(--hair);cursor:auto}
@@ -157,11 +157,6 @@
 .adError span{overflow-wrap:anywhere}
 
 /* lightbox */
-.adBox{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(18,26,22,.72)}
-.adBoxIn{max-width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:12px;padding:16px}
-.adBoxIn img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;display:block;margin:0 auto}
-.adBoxBar{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.adBoxBar > span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 
 @media (prefers-reduced-motion: reduce){.adSkel,.adIcon.spin svg{animation:none}.adSaved{animation:none}}
 
@@ -169,7 +164,7 @@
 /* 1261–1366: tighter fixed columns so «المنتجات» / «التفاصيل» keep room beside a 248px sidebar */
 @media (max-width: 1366px){
   .adTable col.w-ref{width:100px}.adTable col.w-cust{width:150px}.adTable col.w-addr{width:150px}.adTable col.w-total{width:108px}
-  .adTable col.w-status{width:130px}.adTable col.w-acts4{width:166px}.adTable col.w-org{width:140px}.adTable col.w-date{width:104px}
+  .adTable col.w-status{width:130px}.adTable col.w-acts4{width:166px}.adTable col.w-date{width:104px}
   .adTable > thead > tr > th,.adTable > tbody > tr > td{padding-left:10px;padding-right:10px}
 }
 @media (max-width: 900px){.adXGrid{grid-template-columns:minmax(0,1fr);gap:22px}}

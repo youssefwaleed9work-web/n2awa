@@ -198,16 +198,15 @@ h2 **باكدجات هدايا رمضان للشركات**, lead
 Below, three hairline-topped columns: **بلوجو شركتك** / **أي عدد تحتاجه** /
 **تسليم في ميعادك**.
 
-### Order — `#order`, ivory
-A white card with a deep shadow, split in two. Green aside: eyebrow `ORDERS`,
-h2 **اطلب طلبيتك**, lead «للكميات الكبيرة أو هدايا الشركات. ابعتلنا التفاصيل وهنرد عليك بعرض سعر.»,
-three contact rows (واتساب / إيميل / مواعيد الرد «يوميًا من ١٠ ص لـ ١٠ م») each with a
-circled gold icon, and a bordered note repeating the 10% corporate discount.
-Form side: a pill toggle for order type (bulk / corporate) over `#F3EEE5`,
-then name, phone, organisation, optional email; **bulk** adds صنف + الكمية التقريبية,
-**corporate** adds عدد الباكدجات + ميعاد التسليم + the dashed logo dropzone
-(«PNG أو JPG أو PDF أو AI · هنطبعه على كل باكدج»), then free-text details,
-`ابعت الطلب` (green) and «هنرد عليك بعرض سعر في أسرع وقت.»
+### Order — `#order`, deep green `#172E22`
+The Ramadan corporate strip, then one centred card (max 720px, `rgba(245,240,230,.05)` with a
+`rgba(245,240,230,.13)` hairline, 2px corners): eyebrow `REQUEST A QUOTE`, h2 **اطلب عرض سعر**,
+lead «للكميات الكبيرة أو هدايا الشركات. ابعتلنا التفاصيل وهنرد عليك بعرض سعر.», a 380px
+type toggle (bulk / corporate), then the same fields for both types: الاسم*, رقم الموبايل*,
+تفاصيل الطلبية* (4-row textarea), الإيميل (اختياري). Gold `ابعت الطلب`, 54px, centred.
+Under the card: واتساب · إيميل · مواعيد الرد in one row, then «ابعتلنا التفاصيل · بنكلمك خلال ٢٤ ساعة ·
+بتستلم عرض سعر مكتوب». Sent → the card shows the tick, «وصلنا طلبك» and the reference in place.
+Stored on `inquiries` as `{ type, contactName, phone, orderDetails, email, createdAt }`.
 
 ### Footer — `#1F3B2D`
 Giant gold wordmark `clamp(64px,8vw,112px)`, four links
@@ -225,7 +224,7 @@ Giant gold wordmark `clamp(64px,8vw,112px)`, four links
   and add them all in one go.
 - Checkout validation: name, phone and address are required; errors appear in the
   green aside as `{{errMsg}}` with a `#E8A08F` rule.
-- Enquiry validation: name and phone required; corporate also requires the logo.
+- Enquiry validation: name, phone and order details required (both types).
 
 ---
 

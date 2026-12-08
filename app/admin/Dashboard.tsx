@@ -77,8 +77,6 @@ const PrintIc = () => <I><path d="M7 9V4h10v5" /><rect x="4" y="9" width="16" he
 const SearchIc = () => <I size={17}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></I>;
 const RefreshIc = () => <I size={17}><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8" /><path d="M4 4v4h4" /><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16" /><path d="M20 20v-4h-4" /></I>;
 const ChevIc = () => <I><path d="M6 9l6 6 6-6" /></I>;
-const XIc = () => <I><path d="M6 6l12 12M18 6L6 18" /></I>;
-const DlIc = () => <I><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></I>;
 
 /* ================= shared bits ================= */
 
@@ -342,49 +340,26 @@ function Orders({ orders, now, loading, onStatus, reload }: { orders: AdminOrder
 
 /* ================= enquiries ================= */
 
-const mimeOf = (dataUrl: string) => /^data:([^;,]+)/.exec(dataUrl)?.[1] ?? "";
-/** Logos are stored resized as JPEG under the customer's file name: give the download the matching extension. */
-function dlName(name: string, dataUrl: string) {
-  const base = (name || "logo").replace(/\.[^.]+$/, "");
-  const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/svg+xml": "svg", "application/pdf": "pdf" } as Record<string, string>)[mimeOf(dataUrl)];
-  return ext ? `${base}.${ext}` : name || "logo";
-}
-
-function LogoCell({ q, onOpen }: { q: AdminInquiry; onOpen: (q: AdminInquiry) => void }) {
-  if (!q.logo) return <span className="adNoLogo">مفيش لوجو</span>;
-  if (mimeOf(q.logo).startsWith("image/"))
-    // eslint-disable-next-line @next/next/no-img-element
-    return <button type="button" className="adThumb" onClick={() => onOpen(q)} aria-label="افتح اللوجو"><img src={q.logo} alt={"لوجو " + (q.organization || q.contactName)} /></button>;
-  return <a className="adThumb file" href={q.logo} download={dlName(q.logoName, q.logo)} title={"تحميل " + q.logoName}>{(q.logoName.split(".").pop() || "ملف").toUpperCase()}</a>;
-}
-
-const deliv = (d: string) => (d ? new Date(d + "T00:00:00").toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }) : "");
-
-function EnquiryRows({ q, now, open, toggle, onLogo }: { q: AdminInquiry; now: number; open: boolean; toggle: () => void; onLogo: (q: AdminInquiry) => void }) {
+function EnquiryRows({ q, now, open, toggle }: { q: AdminInquiry; now: number; open: boolean; toggle: () => void }) {
   const corp = q.type === "corp";
   return (
     <>
       <tr className={"adR" + (open ? " open" : "")} onClick={(e) => { if (!fromControl(e)) toggle(); }}>
         <td className="c-type" data-label="النوع"><span className={"adType " + q.type}>{corp ? "شركات" : "جملة"}</span></td>
         <td className="c-cust" data-label="العميل"><span className="adName">{q.contactName || "—"}</span>{q.phone && <a className="adPhone" href={`tel:${q.phone}`} dir="ltr">{q.phone}</a>}</td>
-        <td className="c-org" data-label="الجهة"><span className="adEllip" title={q.organization}>{q.organization || "—"}</span></td>
-        <td className="c-det" data-label="التفاصيل">
-          {corp ? <><span className="adEllip">{q.packages || "—"}</span><span className="adMuted adEllip">التسليم: {deliv(q.deliveryDate) || "—"}</span></>
-                : <><span className="adEllip">{q.quantity || "—"}</span>{q.variety && <span className="adMuted adEllip">{q.variety}</span>}</>}
-        </td>
-        <td className="c-logo" data-label="اللوجو"><LogoCell q={q} onOpen={onLogo} /></td>
+        <td className="c-det" data-label="تفاصيل الطلبية"><span className="adClamp" title={q.orderDetails}>{q.orderDetails || "—"}</span></td>
         <td className="c-date" data-label="التاريخ"><When ms={q.createdAt} now={now} /></td>
         <td className="c-acts">
           <div className="adActs">
             <WaBtn phone={q.phone} text={`أهلاً ${q.contactName}، معاك نقاوة بخصوص طلب عرض السعر رقم ${ref(q.id)} (${corp ? "هدايا شركات" : "كميات كبيرة"}).`} />
-            <CopyBtn text={[q.contactName, q.phone, q.organization, q.email].filter(Boolean).join("\n")} />
+            <CopyBtn text={[q.contactName, q.phone, q.email, q.orderDetails].filter(Boolean).join("\n")} />
             <ExpandBtn open={open} onClick={toggle} />
           </div>
         </td>
       </tr>
       {open && (
         <tr className="adX">
-          <td colSpan={7}>
+          <td colSpan={5}>
             <div className="adXGrid">
               <section>
                 <h3>الطلب</h3>
@@ -400,17 +375,11 @@ function EnquiryRows({ q, now, open, toggle, onLogo }: { q: AdminInquiry; now: n
                   <dt>الاسم</dt><dd>{q.contactName || "—"}</dd>
                   <dt>الموبايل</dt><dd>{q.phone ? <a className="adPhone" href={`tel:${q.phone}`} dir="ltr">{q.phone}</a> : "—"}</dd>
                   <dt>الإيميل</dt><dd>{q.email ? <a href={`mailto:${q.email}`} dir="ltr">{q.email}</a> : "—"}</dd>
-                  <dt>الجهة</dt><dd>{q.organization || "—"}</dd>
                 </dl>
               </section>
-              <section>
-                <h3>التفاصيل</h3>
-                <dl>
-                  {corp ? <><dt>عدد الباكدجات</dt><dd>{q.packages || "—"}</dd><dt>ميعاد التسليم</dt><dd>{deliv(q.deliveryDate) || "—"}</dd></>
-                        : <><dt>الكمية</dt><dd>{q.quantity || "—"}</dd><dt>الصنف</dt><dd>{q.variety || "—"}</dd></>}
-                  <dt>ملاحظات</dt><dd>{q.notes || "مفيش"}</dd>
-                  <dt>اللوجو</dt><dd>{q.logo ? <a href={q.logo} download={dlName(q.logoName, q.logo)}>تحميل {q.logoName}</a> : "مفيش لوجو"}</dd>
-                </dl>
+              <section className="adXWide">
+                <h3>تفاصيل الطلبية</h3>
+                <p className="adFull">{q.orderDetails || "—"}</p>
               </section>
             </div>
           </td>
@@ -420,42 +389,15 @@ function EnquiryRows({ q, now, open, toggle, onLogo }: { q: AdminInquiry; now: n
   );
 }
 
-function Lightbox({ q, onClose }: { q: AdminInquiry; onClose: () => void }) {
-  const close = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", k);
-    close.current?.focus();
-    return () => document.removeEventListener("keydown", k);
-  }, [onClose]);
-  return (
-    <div className="adBox" role="dialog" aria-modal="true" aria-label="اللوجو" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="adBoxIn">
-        <div className="adBoxBar">
-          <span>{q.organization || q.contactName}{q.logoName ? " · " + q.logoName : ""}</span>
-          <div className="adActs">
-            <a className="adBtn primary" href={q.logo} download={dlName(q.logoName, q.logo)}><DlIc />تحميل</a>
-            <button ref={close} type="button" className="adIcon lg" onClick={onClose} aria-label="اقفل"><XIc /></button>
-          </div>
-        </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={q.logo} alt={"لوجو " + (q.organization || q.contactName)} />
-      </div>
-    </div>
-  );
-}
-
 function Enquiries({ items, now, loading, reload }: { items: AdminInquiry[] | null; now: number; loading: boolean; reload: () => void }) {
   const [q, setQ] = useState("");
   const [type, setType] = useState("all");
   const [range, setRange] = useState<DateRange>("all");
   const [openId, setOpenId] = useState("");
-  const [box, setBox] = useState<AdminInquiry | null>(null);
-  const closeBox = useCallback(() => setBox(null), []);
 
   const base = useMemo(() => {
     const nq = norm(q);
-    return (items ?? []).filter((x) => inRange(x.createdAt, range, now) && (!nq || norm([x.contactName, x.phone, x.organization, x.email, x.id.slice(0, 6)].join(" ")).includes(nq)));
+    return (items ?? []).filter((x) => inRange(x.createdAt, range, now) && (!nq || norm([x.contactName, x.phone, x.email, x.orderDetails, x.id.slice(0, 6)].join(" ")).includes(nq)));
   }, [items, q, range, now]);
   const shown = type === "all" ? base : base.filter((x) => x.type === type);
   const chips: Chip[] = [
@@ -471,15 +413,14 @@ function Enquiries({ items, now, loading, reload }: { items: AdminInquiry[] | nu
         range={range} setRange={setRange} reload={reload} loading={loading} />
       <div className="adSurface">
         <table className="adTable adEnq">
-          <colgroup><col className="w-type" /><col className="w-cust" /><col className="w-org" /><col /><col className="w-logo" /><col className="w-date" /><col className="w-acts3" /></colgroup>
-          <thead><tr><th>النوع</th><th>العميل</th><th>الجهة</th><th>التفاصيل</th><th>اللوجو</th><th>التاريخ</th><th><span className="adSr">إجراءات</span></th></tr></thead>
-          {!items ? <Skeleton cols={7} />
-            : items.length === 0 ? <EmptyBody cols={7} text="مفيش طلبات عروض أسعار لسه." />
-            : shown.length === 0 ? <EmptyBody cols={7} text="مفيش طلبات مطابقة للبحث ده." clear={() => { setQ(""); setType("all"); setRange("all"); }} />
-            : <tbody>{shown.map((x) => <EnquiryRows key={x.id} q={x} now={now} open={openId === x.id} toggle={() => setOpenId((v) => (v === x.id ? "" : x.id))} onLogo={setBox} />)}</tbody>}
+          <colgroup><col className="w-type" /><col className="w-cust" /><col /><col className="w-date" /><col className="w-acts3" /></colgroup>
+          <thead><tr><th>النوع</th><th>العميل</th><th>تفاصيل الطلبية</th><th>التاريخ</th><th><span className="adSr">إجراءات</span></th></tr></thead>
+          {!items ? <Skeleton cols={5} />
+            : items.length === 0 ? <EmptyBody cols={5} text="مفيش طلبات عروض أسعار لسه." />
+            : shown.length === 0 ? <EmptyBody cols={5} text="مفيش طلبات مطابقة للبحث ده." clear={() => { setQ(""); setType("all"); setRange("all"); }} />
+            : <tbody>{shown.map((x) => <EnquiryRows key={x.id} q={x} now={now} open={openId === x.id} toggle={() => setOpenId((v) => (v === x.id ? "" : x.id))} />)}</tbody>}
         </table>
       </div>
-      {box && <Lightbox q={box} onClose={closeBox} />}
     </>
   );
 }

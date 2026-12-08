@@ -13,8 +13,8 @@ export type AdminOrder = {
   cart: AdminLine[]; subtotal: number; shipping: number; total: number; status: string; history: StatusStep[];
 };
 export type AdminInquiry = {
-  id: string; createdAt: number; type: "bulk" | "corp"; contactName: string; phone: string; email: string; organization: string;
-  variety: string; quantity: string; packages: string; deliveryDate: string; notes: string; logo: string; logoName: string;
+  /** orderDetails: free text describing the order. Enquiries from before it existed have none: "" (shown as «—»). */
+  id: string; createdAt: number; type: "bulk" | "corp"; contactName: string; phone: string; email: string; orderDetails: string;
 };
 export type NavCounts = { orders?: number; inquiries?: number; products?: number };
 
@@ -49,8 +49,7 @@ export function toInquiry(d: DocumentSnapshot): AdminInquiry {
   const x = d.data() ?? {};
   return {
     id: d.id, createdAt: ms(x.createdAt), type: x.type === "corp" ? "corp" : "bulk", contactName: s(x.contactName), phone: s(x.phone), email: s(x.email),
-    organization: s(x.organization), variety: s(x.variety), quantity: s(x.quantity), packages: s(x.packages), deliveryDate: s(x.deliveryDate),
-    notes: s(x.notes), logo: typeof x.logo === "string" ? x.logo : "", logoName: s(x.logoName),
+    orderDetails: s(x.orderDetails),
   };
 }
 
