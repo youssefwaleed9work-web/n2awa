@@ -91,10 +91,18 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
   const boxes = picks.reduce((a, b) => a + b, 0);
   const total = picks.reduce((a, q, i) => a + q * (cur.sizes[i]?.price ?? 0), 0);
 
+  // «أضف للسلة» stays exactly where it is (people add a second size, or keep reading): the boxes go into the cart, the label
+  // reads «اتضاف للسلة ✓» for 1.6s, and the steppers return to their opening state so a second add can't duplicate the first.
+  const [added, setAdded] = useState(false);
+  const addedT = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(addedT.current), []);
   const onAdd = () => {
     if (!boxes) return;
     addPicks(cur.id, picks);
-    if (mode === "overlay") router.back(); else setPicks(firstPick(cur.sizes.length));
+    setPicks(firstPick(cur.sizes.length));
+    setAdded(true);
+    clearTimeout(addedT.current);
+    addedT.current = setTimeout(() => setAdded(false), 1600);
   };
   const onBuy = () => {
     if (!boxes) return;
@@ -162,7 +170,7 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
                 <span className="t">{boxes ? boxes.toLocaleString("ar-EG") + " علبة" : "اختار حجم"}</span>
                 <span className="v" aria-live="polite">{money(total)}</span>
               </div>
-              <button type="button" className="pdxB pdxMain" disabled={!boxes} onClick={onAdd}><span>أضف للسلة</span></button>
+              <button type="button" className="pdxB pdxMain" disabled={!boxes} onClick={onAdd} aria-live="polite"><span>{added ? "اتضاف للسلة ✓" : "أضف للسلة"}</span></button>
             </div>
             <button type="button" className="pdxB pdxAlt" disabled={!boxes} onClick={onBuy}><span>اشتري دلوقتي</span></button>
           </div>

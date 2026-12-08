@@ -32,7 +32,7 @@ function Menu() {
 }
 
 function CartDrawer() {
-  const { cart, cartCount, cartTotal, closeCart, justAdded, goCheckout, goShop } = useShop();
+  const { cart, cartCount, cartTotal, closeCart, goCheckout, goShop } = useShop();
   const empty = cart.length === 0;
   return (
     <div style={st("position: fixed; inset: 0; z-index: 60")}>
@@ -51,7 +51,6 @@ function CartDrawer() {
           </div>
         ) : (
           <>
-            {justAdded && <div style={st("margin: 18px 28px 0; padding: 12px 16px; background: rgba(212,185,138,0.12); color: #D4B98A; font-size: 14px")}>اتضاف للسلة ✓</div>}
             <div style={st("flex: 1; overflow-y: auto; direction: ltr")}><div style={st("direction: rtl; padding: 8px 28px")}>
               <Lines />
             </div></div>

@@ -17,7 +17,7 @@ type Ctx = {
   products: Product[]; byId: (id: string) => Product;
   view: null | "order"; closeView: () => void;
   addPicks: (id: string, picks: number[]) => void; buyNow: (id: string, picks: number[]) => void;
-  cartOpen: boolean; justAdded: boolean; bump: boolean; openCart: () => void; closeCart: () => void;
+  cartOpen: boolean; bump: boolean; openCart: () => void; closeCart: () => void;
   goCheckout: () => void;
   /** Close whatever is open and take the customer to the products (scrolls on the home page, navigates elsewhere). */
   goShop: () => void;
@@ -41,7 +41,6 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   const [view, setView] = useState<Ctx["view"]>(null);
   const byId = (id: string) => products.find((p) => p.id === id) ?? FALLBACK_LINE;
   const [cartOpen, setCartOpen] = useState(false);
-  const [justAdded, setJustAdded] = useState(false);
   const [bump, setBump] = useState(false);
   const [menu, setMenu] = useState(false);
   const [form, setFormState] = useState<Checkout>(emptyForm);
@@ -98,7 +97,7 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   };
 
   const goShop = () => {
-    setView(null); setCartOpen(false); setJustAdded(false); setMenu(false);
+    setView(null); setCartOpen(false); setMenu(false);
     // after the scroll lock has released (it restores the old offset), go to the products
     setTimeout(() => {
       if (window.location.pathname === "/") document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -139,15 +138,16 @@ export default function ShopProvider({ children, products }: { children: ReactNo
     removeLine: (key) => setCart((c) => c.filter((x) => x.key !== key)),
     products, byId,
     view, closeView: () => setView(null),
+    // adding stays put: no drawer, no navigation. The only signals are the header badge's bump and the button's own label.
     addPicks: (id, picks) => {
-      setCart(mergePicks(id, picks)); setCartOpen(true); setJustAdded(true); setBump(true);
+      setCart(mergePicks(id, picks)); setBump(false); requestAnimationFrame(() => setBump(true));
       clearTimeout(bt.current); bt.current = setTimeout(() => setBump(false), 700);
     },
     buyNow: (id, picks) => { warmFirestore(); setCart(mergePicks(id, picks)); setErr(""); setView("order"); },
-    cartOpen, justAdded, bump,
-    openCart: () => { setCartOpen(true); setJustAdded(false); },
-    closeCart: () => { setCartOpen(false); setJustAdded(false); },
-    goCheckout: () => { warmFirestore(); setCartOpen(false); setJustAdded(false); setErr(""); setView("order"); },
+    cartOpen, bump,
+    openCart: () => { setCartOpen(true); },
+    closeCart: () => { setCartOpen(false); },
+    goCheckout: () => { warmFirestore(); setCartOpen(false); setErr(""); setView("order"); },
     goShop,
     menu, setMenu,
     form, setForm: (f) => setFormState((s) => ({ ...s, ...f })), err, sending, placeOrder,
