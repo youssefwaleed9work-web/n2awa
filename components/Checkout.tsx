@@ -156,7 +156,6 @@ export default function CheckoutView() {
             </fieldset>
             <div className="coPay">
               <span>الدفع عند الاستلام</span>
-              <span>الدفع بعد ما نكلمك ونأكد الطلب.</span>
             </div>
           </form>
 

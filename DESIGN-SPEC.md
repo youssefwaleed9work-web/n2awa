@@ -163,10 +163,9 @@ green. Header «السلة (n)», a gold «اتضاف للسلة ✓» flash aft
 ### Checkout (full-screen overlay, ivory + green aside)
 Left: eyebrow `CHECKOUT`, h2 **إتمام الطلب**, two groups separated by
 `1px #E3DACB` rules — **بيانات التواصل** (CONTACT), **عنوان التوصيل** (DELIVERY) —
-then one informational line «الدفع عند الاستلام» / «الدفع بعد ما نكلمك ونأكد الطلب.» (cash on delivery only, no choice).
+then one informational line «الدفع عند الاستلام» (cash on delivery only, no choice).
 Right aside (green): `YOUR ORDER`, the same line items, «+ أضف منتج تاني»,
-المنتجات / الشحن / الإجمالي, then `تأكيد الطلب` and the note
-«الدفع بعد ما نكلمك ونأكد الطلب.»
+المنتجات / الشحن / الإجمالي, then `تأكيد الطلب`.
 
 ### Thank-you popup
 Centred over a blurred scrim: drawn gold circle + tick, `THANK YOU`,
