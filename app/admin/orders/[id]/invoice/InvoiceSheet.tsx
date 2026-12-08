@@ -53,7 +53,7 @@ export default function InvoiceSheet({ order }: { order: AdminOrder }) {
         <p className="invPay">طريقة الدفع: الدفع عند الاستلام</p>
 
         <footer className="invFoot">
-          <span>واتساب: <span dir="ltr">0101 234 5678</span></span>
+          <span>واتساب: <span dir="ltr">010 2351 0456</span></span>
           <span dir="ltr">hello@naqawa.com</span>
           <span className="thanks">شكرًا لثقتك في نقاوة</span>
         </footer>

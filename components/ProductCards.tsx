@@ -42,14 +42,14 @@ function Tile({ p }: { p: Product }) {
   return (
     <article className="pCell">
       <div className="pCellIn tileIn">
-        <Link href={href(p)} scroll={false} className="imgbtn pImg" data-cut={detailImage(p.img)} aria-label={"استكشف " + p.name}>
+        <Link href={href(p)} scroll={false} className="imgbtn pImg" data-cut={detailImage(p.img)} aria-label={"اطلب " + p.name}>
           <CardPhoto p={p} alt={p.alt} sizes="(max-width: 700px) 80vw, (max-width: 1100px) 40vw, 300px" />
         </Link>
         <span className="pLatin">{p.latin}</span>
         <h3 className="pName">{p.name}</h3>
         <p className="pDesc">{p.short}</p>
         <PriceLine p={p} />
-        <Link href={href(p)} scroll={false} className="btn btn-ghost" data-cut={detailImage(p.img)}>استكشف المنتج<Arr /></Link>
+        <Link href={href(p)} scroll={false} className="btn btn-ghost" data-cut={detailImage(p.img)}>اطلب دلوقتي<Arr /></Link>
       </div>
     </article>
   );

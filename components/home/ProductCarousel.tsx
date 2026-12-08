@@ -12,7 +12,7 @@ import { money } from "@/lib/st";
  * while the images slide (.72s). Auto-advances every 2s (paused on hover, off screen, while an overlay is open, and under
  * prefers-reduced-motion). Also driven by the arrows, by clicking a side product, by ← → and by swipe.
  *
- * The centred image and «استكشف المنتج» link to /products/<active id>. Only those carry data-cut, so PerfBits' one-click
+ * The centred image and «اطلب دلوقتي» link to /products/<active id>. Only those carry data-cut, so PerfBits' one-click
  * guard + instant feedback applies to them, while a click on a side product only moves it to the centre.
  */
 
@@ -147,7 +147,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
               className="pcCard imgbtn"
               data-pos={pos}
               data-cut={isActive ? detailImage(p.img) : undefined}
-              aria-label={isActive ? "استكشف " + p.name : p.name}
+              aria-label={isActive ? "اطلب " + p.name : p.name}
               aria-hidden={pos === "hidden" ? true : undefined}
               tabIndex={pos === "hidden" ? -1 : undefined}
               draggable={false}
@@ -168,7 +168,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
           {txt.sizes.length > 0 && <div className="pcFrom">{txt.sizes.length > 1 ? "يبدأ من " : ""}<b>{money(Math.min(...txt.sizes.map((s) => s.price)))}</b></div>}
         </div>
         <Link href={href} scroll={false} className="pcBtn" data-cut={detailImage(active.img)} draggable={false}>
-          <span>استكشف المنتج</span><ArrowL />
+          <span>اطلب دلوقتي</span><ArrowL />
         </Link>
       </div>
 

@@ -9,8 +9,8 @@ import { Arrow, XIcon, Lines, ShipNudge } from "@/components/CartBits";
 function Menu() {
   const { setMenu } = useShop();
   const close = () => setMenu(false);
-  // same order as the home page: products → the journey → corporate offer + quote form
-  const items: [string, string][] = [["/#products", "التمور"], ["/#craft", "رحلتنا"], ["/#contact", "هدايا الشركات"]];
+  // same order as the home page: products → why us → corporate offer + quote form
+  const items: [string, string][] = [["/#products", "التمور"], ["/#why", "ليه نقاوة"], ["/#contact", "هدايا الشركات"]];
   const it = (i: number, c: string, last: boolean) => st(`--i: ${i}; font-family: Amiri, serif; font-size: 40px; color: ${c}; padding: 10px 0${last ? "" : "; border-bottom: 1px solid rgba(245,240,230,0.1)"}`);
   return (
     <div role="dialog" aria-modal="true" aria-label="القائمة" style={st("position: fixed; inset: 0; z-index: 90; background: #1F3B2D; color: #F5F0E6; display: flex; flex-direction: column; padding: 22px 24px 40px; animation: dIn .35s both")}>

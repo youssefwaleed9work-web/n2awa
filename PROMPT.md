@@ -106,7 +106,7 @@ Everything else in the design stays as it is. Only these two things change:
 Keep the section itself identical (green `#233F2E`, the drifting marquee behind it, the
 `THE SELECTION` eyebrow, the h2 **منتجاتنا**) and keep the card design identical (masked
 floating image that is itself a button, gold letterspaced Latin name, huge Amiri Arabic
-name, one-line description, `استكشف المنتج` ghost button). Instead of a two-column grid,
+name, one-line description, `اطلب دلوقتي` ghost button). Instead of a two-column grid,
 lay all seven cards out in **one horizontally scrollable row** with CSS scroll-snap —
 two cards visible at a time on desktop, one on mobile, the rest sitting beside them —
 so the section keeps its current height. Native drag/swipe scrolling, a thin custom
@@ -122,7 +122,7 @@ all seven products in a responsive **grid** —
 `grid-template-columns: repeat(auto-fit, minmax(min(300px,100%),1fr))`, 3–4 per row on
 desktop, 2 on tablet, 1 on mobile. Each tile: the masked product image (smaller than the
 home cards — the Arabic name drops to about `clamp(32px,3.4vw,46px)`), the Latin name, the
-one-line description, the available sizes with their prices, and a `استكشف المنتج` button
+one-line description, the available sizes with their prices, and a `اطلب دلوقتي` button
 that opens the same product-detail overlay used on the home page.
 
 ---

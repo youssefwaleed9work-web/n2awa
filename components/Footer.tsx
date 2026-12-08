@@ -20,7 +20,7 @@ export default function Footer() {
       </nav>
       <nav className="ftCol" aria-label="نقاوة">
         <h2 className="ftH">نقاوة</h2>
-        <Link href="/#craft" className="ftA">رحلتنا</Link>
+        <Link href="/#why" className="ftA">ليه نقاوة</Link>
         <Link href="/#order" className="ftA">اطلب عرض سعر</Link>
       </nav>
       <div className="ftCol">

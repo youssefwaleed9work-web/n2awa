@@ -30,7 +30,7 @@ export default function Header() {
           </button>
           <div className="navLinks" style={st("display: flex; align-items: center; gap: 28px; font-size: 14px")}>
             <Link href="/#products" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>التمور</Link>
-            <Link href="/#craft" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>رحلتنا</Link>
+            <Link href="/#why" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>ليه نقاوة</Link>
             <Link href="/#contact" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>هدايا الشركات</Link>
           </div>
         </div>

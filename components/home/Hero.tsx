@@ -15,7 +15,7 @@ export default function Hero() {
     <h1 className="heroTitle enter e2">أجود التمور</h1>
     <div className="heroCtas enter e3">
       <a href="#products" className="btn btn-gold">تسوّق التمور<svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg></a>
-      <a href="#contact" className="btn btn-ghost">هدايا رمضان للشركات</a>
+      <a href="#contact" className="btn btn-glass">هدايا رمضان للشركات<svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg></a>
     </div>
   </div>
 </section>

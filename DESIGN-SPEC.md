@@ -144,7 +144,7 @@ Centred column, max 820px:
 Eyebrow `THE SELECTION`, h2 **منتجاتنا**, then the card row (see the prompt for the
 new multi-product behaviour). Each card: masked floating image (whole card is a
 button), Latin name in gold letterspaced 6px, Arabic name in Amiri
-`clamp(56px,6vw,88px)`, one-line description, `استكشف المنتج` ghost button.
+`clamp(56px,6vw,88px)`, one-line description, `اطلب دلوقتي` ghost button.
 
 ### Product detail (full-screen overlay, `#233F2E`)
 Wordmark + close button, giant Arabic name, the Latin name ghosted at 7% opacity

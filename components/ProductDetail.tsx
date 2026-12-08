@@ -60,7 +60,7 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
 
   // The purchase bar is sticky at the bottom of the ivory panel (desktop: the panel scrolls; ≤900px: the page scrolls and the
   // bar sits on the bottom of the screen). A fade above it says "there is more below" until the content has been scrolled
-  // to its end. On phones the bar's height is published as --dockH so the floating WhatsApp button rides above it.
+  // to its end.
   const rootRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -68,14 +68,11 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
   useEffect(() => {
     const root = rootRef.current, end = endRef.current, bar = barRef.current;
     if (!root || !end || !bar) return;
-    const html = document.documentElement;
-    const narrow = window.matchMedia("(max-width: 900px)");
     let raf = 0;
     const measure = () => {
       raf = 0;
       const b = bar.getBoundingClientRect();
       setAtEnd(end.getBoundingClientRect().top <= b.top + 2);
-      if (narrow.matches) html.style.setProperty("--dockH", Math.round(b.height) + "px"); else html.style.removeProperty("--dockH");
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(measure); };
     root.addEventListener("scroll", queue, { capture: true, passive: true });
@@ -87,7 +84,6 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
       cancelAnimationFrame(raf); ro.disconnect();
       root.removeEventListener("scroll", queue, { capture: true });
       window.removeEventListener("resize", queue);
-      html.style.removeProperty("--dockH");
     };
   }, []);
 
