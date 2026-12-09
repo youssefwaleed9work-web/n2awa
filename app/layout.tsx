@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = { title: "نقاوة — تمور مختارة" };
+// metadataBase only resolves relative metadata URLs; each indexable page sets its own canonical (none here, so 404s get none).
+export const metadata: Metadata = { metadataBase: new URL(SITE_URL), title: "نقاوة — تمور مختارة" };
 // cover: lets the bottom purchase / checkout bars pad themselves with env(safe-area-inset-bottom) on iPhones
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 

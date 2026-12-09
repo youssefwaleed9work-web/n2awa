@@ -5,7 +5,7 @@ import { getProducts } from "@/lib/catalog";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = { title: "كل المنتجات — نقاوة" };
+export const metadata: Metadata = { title: "كل المنتجات — نقاوة", alternates: { canonical: "/products" } };
 
 export default async function AllProducts() {
   const products = await getProducts();
