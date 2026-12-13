@@ -29,7 +29,7 @@ export default function Header() {
             <span style={st("display: block; width: 22px; height: 1.5px; background: #F5F0E6")}></span><span style={st("display: block; width: 15px; height: 1.5px; background: #D4B98A")}></span>
           </button>
           <div className="navLinks" style={st("display: flex; align-items: center; gap: 28px; font-size: 14px")}>
-            <Link href="/#products" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>التمور</Link>
+            <Link href="/products" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>التمور</Link>
             <Link href="/#why" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>ليه نقاوة</Link>
             <Link href="/#contact" className="navA" style={st("display: inline-flex; align-items: center; height: 40px; color: #E4DACA")}>هدايا الشركات</Link>
           </div>

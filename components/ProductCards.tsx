@@ -3,12 +3,10 @@ import Image from "next/image";
 import { st, money } from "@/lib/st";
 import { cardImage, detailImage } from "@/lib/cardImage";
 import type { Product } from "@/lib/products";
+import CardAdd from "@/components/CardAdd";
 
-// Server components on purpose: no hooks, no client state, so nothing here can ever re-render from a parent.
-
-const Arr = () => (
-  <svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>
-);
+// Server components on purpose: no hooks, no client state, so nothing here can ever re-render from a parent. The one
+// interactive part, «أضف للسلة» and its size picker, is the CardAdd client island.
 
 const href = (p: Product) => `/products/${p.id}`;
 
@@ -37,19 +35,23 @@ function PriceLine({ p }: { p: Product }) {
 }
 
 /** Cell on /products — hairline-divided (no card border). Every cell holds the same parts in the same order, and the price line is
- *  pushed to the bottom, so all cells are the same height and the buttons line up across a row. */
+ *  pushed to the bottom, so all cells are the same height and the buttons line up across a row.
+ *  The card is the "see details" affordance: the image and the two names link to /products/[id]. The only button is
+ *  «أضف للسلة». The image link is a duplicate of the names link, so it is kept out of the tab order and the a11y tree. */
 function Tile({ p }: { p: Product }) {
   return (
     <article className="pCell">
       <div className="pCellIn tileIn">
-        <Link href={href(p)} scroll={false} className="imgbtn pImg" data-cut={detailImage(p.img)} aria-label={"اطلب " + p.name}>
-          <CardPhoto p={p} alt={p.alt} sizes="(max-width: 699px) 45vw, (max-width: 1100px) 40vw, 300px" />
+        <Link href={href(p)} scroll={false} className="imgbtn pImg" data-cut={detailImage(p.img)} tabIndex={-1} aria-hidden="true">
+          <CardPhoto p={p} alt="" sizes="(max-width: 699px) 45vw, (max-width: 1100px) 40vw, 300px" />
         </Link>
-        <span className="pLatin">{p.latin}</span>
-        <h3 className="pName">{p.name}</h3>
+        <Link href={href(p)} scroll={false} className="pNames" data-cut={detailImage(p.img)}>
+          <span className="pLatin">{p.latin}</span>
+          <h3 className="pName">{p.name}</h3>
+        </Link>
         <p className="pDesc">{p.short}</p>
         <PriceLine p={p} />
-        <Link href={href(p)} scroll={false} className="btn btn-ghost" data-cut={detailImage(p.img)}>اطلب دلوقتي<Arr /></Link>
+        <CardAdd p={p} />
       </div>
     </article>
   );

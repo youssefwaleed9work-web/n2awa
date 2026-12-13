@@ -25,3 +25,7 @@ export const latinDigits = (s: string) =>
   s.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6f0));
 export const PHONE_RE = /^01[0-9]{9}$/;
 export const PHONE_RULE = "رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01";
+
+/** Customer-facing email. Always render it as a mailto: link with dir="ltr" so it reads correctly in the RTL layout. */
+export const EMAIL = "support@na2awa.com";
+export const mailHref = `mailto:${EMAIL}`;

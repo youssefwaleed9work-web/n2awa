@@ -1,4 +1,5 @@
 import type { AdminOrder } from "@/lib/adminData";
+import { EMAIL } from "@/lib/contact";
 import PrintButton from "./PrintButton";
 
 const ar = (n: number) => n.toLocaleString("ar-EG");
@@ -54,7 +55,7 @@ export default function InvoiceSheet({ order }: { order: AdminOrder }) {
 
         <footer className="invFoot">
           <span>واتساب: <span dir="ltr">010 2351 0456</span></span>
-          <span dir="ltr">hello@naqawa.com</span>
+          <span dir="ltr">{EMAIL}</span>
           <span className="thanks">شكرًا لثقتك في نقاوة</span>
         </footer>
       </article>

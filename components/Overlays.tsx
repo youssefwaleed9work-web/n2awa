@@ -1,7 +1,9 @@
 "use client";
 import Link from "next/link";
+import { useRef } from "react";
 import { st, money } from "@/lib/st";
-import { PHONE_DISPLAY } from "@/lib/contact";
+import { EMAIL, PHONE_DISPLAY, mailHref } from "@/lib/contact";
+import { useModal } from "@/lib/useModal";
 import { useShop } from "@/components/ShopProvider";
 import CheckoutView from "@/components/Checkout";
 import { Arrow, XIcon, Lines, ShipNudge } from "@/components/CartBits";
@@ -9,8 +11,8 @@ import { Arrow, XIcon, Lines, ShipNudge } from "@/components/CartBits";
 function Menu() {
   const { setMenu } = useShop();
   const close = () => setMenu(false);
-  // same order as the home page: products → why us → corporate offer + quote form
-  const items: [string, string][] = [["/#products", "التمور"], ["/#why", "ليه نقاوة"], ["/#contact", "هدايا الشركات"]];
+  // products → why us → corporate offer + quote form. «التمور» is the /products page; the other two are home-page sections.
+  const items: [string, string][] = [["/products", "التمور"], ["/#why", "ليه نقاوة"], ["/#contact", "هدايا الشركات"]];
   const it = (i: number, c: string, last: boolean) => st(`--i: ${i}; font-family: Amiri, serif; font-size: 40px; color: ${c}; padding: 10px 0${last ? "" : "; border-bottom: 1px solid rgba(245,240,230,0.1)"}`);
   return (
     <div role="dialog" aria-modal="true" aria-label="القائمة" style={st("position: fixed; inset: 0; z-index: 90; background: #1F3B2D; color: #F5F0E6; display: flex; flex-direction: column; padding: 22px 24px 40px; animation: dIn .35s both")}>
@@ -26,18 +28,22 @@ function Menu() {
           لوحة التحكم
         </Link>
       </nav>
-      <span style={st("font-size: 14px; color: #A9B5AD")} dir="ltr">{PHONE_DISPLAY} · hello@naqawa.com</span>
+      <span style={st("font-size: 14px; color: #A9B5AD")} dir="ltr">{PHONE_DISPLAY} · <a href={mailHref} dir="ltr" style={st("color: inherit")}>{EMAIL}</a></span>
     </div>
   );
 }
 
 function CartDrawer() {
-  const { cart, cartCount, cartTotal, closeCart, goCheckout, goShop } = useShop();
+  const { cart, cartCount, cartTotal, closeCart, goCheckout, goShop, fresh } = useShop();
   const empty = cart.length === 0;
+  const panel = useRef<HTMLDivElement>(null);
+  useModal(panel, closeCart);
+  // Sized in globals.css (.cartDrawer): min(440px, 92vw) on desktop, 86vw on phones, so a strip of scrim always shows the
+  // page behind and gives an obvious place to tap to close. The scrim is not a tab stop: Escape and the × close it too.
   return (
     <div style={st("position: fixed; inset: 0; z-index: 60")}>
-      <button type="button" onClick={closeCart} aria-label="اقفل السلة" style={st("position: absolute; inset: 0; width: 100%; border: none; background: rgba(10,20,15,0.55); cursor: pointer; animation: dIn .3s both")}></button>
-      <div role="dialog" aria-modal="true" aria-label="السلة" style={st("position: absolute; top: 0; bottom: 0; left: 0; width: min(440px, 100%); background: #1F3B2D; color: #F5F0E6; display: flex; flex-direction: column; animation: drawerIn .45s cubic-bezier(.2,.7,.2,1) both")}>
+      <div onClick={closeCart} aria-hidden="true" className="cartScrim"></div>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-label="السلة" className="cartDrawer">
         <div style={st("display: flex; justify-content: space-between; align-items: center; padding: 24px 28px; border-bottom: 1px solid rgba(245,240,230,0.12)")}>
           <span style={st("font-family: Amiri, serif; font-size: 28px")}>السلة <span style={st("font-family: 'IBM Plex Sans Arabic', sans-serif; font-size: 14px; color: #A9B5AD")}>({cartCount.toLocaleString("ar-EG")})</span></span>
           <button type="button" onClick={closeCart} aria-label="اقفل" style={st("cursor: pointer; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(245,240,230,0.3); background: none; color: #F5F0E6; display: flex; align-items: center; justify-content: center")}><XIcon /></button>
@@ -52,9 +58,9 @@ function CartDrawer() {
         ) : (
           <>
             <div style={st("flex: 1; overflow-y: auto; direction: ltr")}><div style={st("direction: rtl; padding: 8px 28px")}>
-              <Lines />
+              <Lines fresh={fresh} />
             </div></div>
-            <div style={st("padding: 20px 28px 28px; border-top: 1px solid rgba(245,240,230,0.12); display: flex; flex-direction: column; gap: 12px")}>
+            <div style={st("padding: 20px 28px calc(28px + env(safe-area-inset-bottom));border-top: 1px solid rgba(245,240,230,0.12); display: flex; flex-direction: column; gap: 12px")}>
               <ShipNudge subtotal={cartTotal} />
               <div style={st("display: flex; justify-content: space-between; align-items: baseline")}><span style={st("color: #C9D2CB")}>الإجمالي</span><span style={st("font-family: Amiri, serif; font-size: 28px; color: #D4B98A")}>{money(cartTotal)}</span></div>
               <button type="button" className="btn btn-gold" onClick={goCheckout} style={st("width: 100%")}>إتمام الطلب<Arrow /></button>

@@ -744,3 +744,51 @@ html.anncOff .annc{display:none}
   .anncTrack{display:none}
   .anncStill{display:flex;padding:0 40px;box-sizing:border-box}
 }
+
+/* ---- /products cards: the names link to the detail page; «أضف للسلة» is the one button ---- */
+.pNames{display:flex;flex-direction:column;align-items:center;max-width:100%;color:inherit;text-decoration:none}
+.pNames:focus-visible{outline:2px solid #D4B98A;outline-offset:4px}
+@media (hover:hover){.pNames:hover .pName{color:#D4B98A}}
+.pName{transition:color .35s ease}
+.pAdd[disabled]{opacity:.45;pointer-events:none}
+
+/* ---- cart drawer: pinned to the start edge (left, in RTL) with the page visible behind the scrim. Phones get 86vw, not
+   100%: the strip of scrim says the page is still there and is the obvious place to tap to close. ---- */
+.cartScrim{position:absolute;inset:0;background:rgba(10,20,15,.45);cursor:pointer;animation:dIn .3s both}
+.cartDrawer{position:absolute;top:0;bottom:0;left:0;width:min(440px,92vw);background:#1F3B2D;color:#F5F0E6;display:flex;flex-direction:column;
+  box-shadow:24px 0 60px -30px rgba(0,0,0,.6);animation:drawerIn .45s cubic-bezier(.2,.7,.2,1) both;outline:none}
+@media (max-width:699px){.cartDrawer{width:86vw}}
+/* the line(s) just added: on top, gold tint + gold edge bar on the start side, fading out */
+.ln.fresh{margin:0 -28px;padding-inline:28px;animation:lnFresh 2.6s .35s ease both}
+@keyframes lnFresh{0%,45%{background:rgba(212,185,138,.14);box-shadow:inset -2px 0 0 #D4B98A}100%{background:rgba(212,185,138,0);box-shadow:inset -2px 0 0 rgba(212,185,138,0)}}
+
+/* ---- size picker (grid cards with more than one size): centred modal on desktop, bottom sheet on phones ---- */
+.szp{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl}
+.szpScrim{position:absolute;inset:0;background:rgba(10,20,15,.5);cursor:pointer;animation:dIn .3s both}
+.szpSheet{position:relative;width:100%;max-width:420px;max-height:calc(100dvh - 48px);overflow-y:auto;box-sizing:border-box;
+  background:#F5F0E6;color:#1F2A24;padding:26px 26px 24px;border-radius:4px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);
+  animation:popIn .4s cubic-bezier(.2,.7,.2,1) both;outline:none}
+.szpX{position:absolute;top:14px;left:14px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #D3C8B6;background:none;color:#1F2A24;
+  display:grid;place-items:center;cursor:pointer;transition:background .3s ease}
+.szpX:hover{background:rgba(31,42,36,.06)}
+.szpX:focus-visible{outline:2px solid #9C7A40;outline-offset:2px}
+.szpHead{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding-left:44px}
+.szpImg{width:72px;height:72px;object-fit:contain;flex:none;filter:drop-shadow(0 8px 10px rgba(20,35,25,.25))}
+.szpName{margin:0;font-family:Amiri,serif;font-weight:700;font-size:28px;line-height:1.2;color:#1F2A24}
+.szpList{margin:0 0 16px}
+.szpRow{width:100%;box-sizing:border-box;margin:0;border:0;border-bottom:1px solid #E0D6C5;background:none;font:inherit;color:inherit;text-align:right}
+.szpRow:focus-visible{outline:2px solid #9C7A40;outline-offset:-2px}
+.szpDot{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid #B9AC94;box-sizing:border-box;display:grid;place-items:center;background:#fff;transition:border-color .3s ease}
+.szpDot::after{content:"";width:8px;height:8px;border-radius:50%;background:#9C7A40;transform:scale(0);transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.szpRow.on .szpDot{border-color:#9C7A40}
+.szpRow.on .szpDot::after{transform:scale(1)}
+.szpQty{display:flex;align-items:center;justify-content:space-between;margin:0 0 18px}
+.szpQtyL{font-size:14px;color:#4F554F}
+.pdxStep button:disabled{opacity:.35;cursor:default}
+.szpAdd{width:100%}
+@media (max-width:699px){
+  .szp{align-items:flex-end;padding:0}
+  .szpSheet{max-width:none;max-height:88dvh;border-radius:16px 16px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));animation:szpUp .4s cubic-bezier(.2,.7,.2,1) both}
+}
+@keyframes szpUp{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion: reduce){.szpSheet,.cartDrawer,.ln.fresh{animation-duration:.01s}}

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PHONE_DISPLAY, waHref } from "@/lib/contact";
+import { EMAIL, PHONE_DISPLAY, mailHref, waHref } from "@/lib/contact";
 
 // Layout and type live in globals.css (.ft*): brand + three link columns on one row, stacking on smaller screens.
 export default function Footer() {
@@ -26,7 +26,7 @@ export default function Footer() {
       <div className="ftCol">
         <h2 className="ftH">تواصل</h2>
         <a href={waHref()} className="ftA" dir="ltr" target="_blank" rel="noopener noreferrer">{PHONE_DISPLAY}</a>
-        <a href="mailto:hello@naqawa.com" className="ftA" dir="ltr">hello@naqawa.com</a>
+        <a href={mailHref} className="ftA" dir="ltr">{EMAIL}</a>
         <span className="ftT">يوميًا من ١٠ ص لـ ١٠ م</span>
       </div>
     </div>

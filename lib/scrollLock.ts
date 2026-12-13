@@ -26,7 +26,8 @@ function unlock() {
   b.style.position = saved.pos; b.style.top = saved.top; b.style.left = saved.left; b.style.right = saved.right;
   h.style.removeProperty("--sbw");
   h.classList.remove("scrollLocked");
-  window.scrollTo(0, saved.y);
+  // instant: a lock handed straight to the next overlay (size picker → cart drawer) re-reads scrollY on the same tick
+  window.scrollTo({ top: saved.y, left: 0, behavior: "instant" });
 }
 
 export function useScrollLock(active: boolean) {

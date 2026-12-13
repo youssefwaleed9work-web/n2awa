@@ -18,6 +18,8 @@ type Ctx = {
   view: null | "order"; closeView: () => void;
   addPicks: (id: string, picks: number[]) => void; buyNow: (id: string, picks: number[]) => void;
   cartOpen: boolean; bump: boolean; openCart: () => void; closeCart: () => void;
+  /** Keys of the lines the last add touched: the drawer shows them first and tints them briefly. */
+  fresh: string[];
   goCheckout: () => void;
   /** Close whatever is open and take the customer to the products (scrolls on the home page, navigates elsewhere). */
   goShop: () => void;
@@ -42,6 +44,7 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   const byId = (id: string) => products.find((p) => p.id === id) ?? FALLBACK_LINE;
   const [cartOpen, setCartOpen] = useState(false);
   const [bump, setBump] = useState(false);
+  const [fresh, setFresh] = useState<string[]>([]);
   const [menu, setMenu] = useState(false);
   const [form, setFormState] = useState<Checkout>(emptyForm);
   const [err, setErr] = useState("");
@@ -86,14 +89,18 @@ export default function ShopProvider({ children, products }: { children: ReactNo
   const cartTotal = cart.reduce((n, l) => n + (byId(l.id).sizes[l.w]?.price ?? 0) * l.qty, 0);
   const ship = cartTotal === 0 || cartTotal >= FREE_SHIPPING_FROM ? 0 : SHIPPING;
 
+  /** Adds the picks; the lines they touch (new or topped up) move to the top, so the drawer opens on what was just added. */
   const mergePicks = (id: string, picks: number[]) => {
-    let c = cart.slice();
+    const touched: CartLine[] = [];
+    let rest = cart.slice();
     picks.forEach((q, w) => {
       if (!q) return;
       const key = id + "-" + w;
-      c = c.find((x) => x.key === key) ? c.map((x) => (x.key === key ? { ...x, qty: x.qty + q } : x)) : c.concat([{ key, id, w, qty: q }]);
+      const had = rest.find((x) => x.key === key);
+      rest = rest.filter((x) => x.key !== key);
+      touched.push(had ? { ...had, qty: had.qty + q } : { key, id, w, qty: q });
     });
-    return c;
+    return { lines: touched.concat(rest), keys: touched.map((l) => l.key) };
   };
 
   const goShop = () => {
@@ -138,14 +145,19 @@ export default function ShopProvider({ children, products }: { children: ReactNo
     removeLine: (key) => setCart((c) => c.filter((x) => x.key !== key)),
     products, byId,
     view, closeView: () => setView(null),
-    // adding stays put: no drawer, no navigation. The only signals are the header badge's bump and the button's own label.
+    // Adding opens the cart drawer over the page, from every entry point (grid card, size picker, product detail). The page
+    // underneath never moves: no navigation, the scroll lock keeps its offset, and an open product detail stays open behind
+    // the drawer. The header badge still bumps and the button that added still reads «اتضاف للسلة ✓».
     addPicks: (id, picks) => {
-      setCart(mergePicks(id, picks)); setBump(false); requestAnimationFrame(() => setBump(true));
+      const m = mergePicks(id, picks);
+      if (!m.keys.length) return;
+      setCart(m.lines); setFresh(m.keys); setCartOpen(true);
+      setBump(false); requestAnimationFrame(() => setBump(true));
       clearTimeout(bt.current); bt.current = setTimeout(() => setBump(false), 700);
     },
-    buyNow: (id, picks) => { warmFirestore(); setCart(mergePicks(id, picks)); setErr(""); setView("order"); },
-    cartOpen, bump,
-    openCart: () => { setCartOpen(true); },
+    buyNow: (id, picks) => { warmFirestore(); setCart(mergePicks(id, picks).lines); setErr(""); setView("order"); },
+    cartOpen, bump, fresh,
+    openCart: () => { setFresh([]); setCartOpen(true); },
     closeCart: () => { setCartOpen(false); },
     goCheckout: () => { warmFirestore(); setCartOpen(false); setErr(""); setView("order"); },
     goShop,

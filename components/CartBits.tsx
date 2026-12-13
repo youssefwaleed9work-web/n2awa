@@ -10,15 +10,16 @@ export const XIcon = ({ s = 16 }: { s?: number }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
 );
 
-/** Cart lines (on green). `compact`: the checkout summary, where the name and size get the room and the stepper is 28px. */
-export function Lines({ compact = false }: { compact?: boolean }) {
+/** Cart lines (on green). `compact`: the checkout summary, where the name and size get the room and the stepper is 28px.
+ *  `fresh`: keys of the lines just added, tinted gold for a moment (the drawer, when it opens on an add). */
+export function Lines({ compact = false, fresh = [] }: { compact?: boolean; fresh?: string[] }) {
   const { cart, setQty, removeLine, byId } = useShop();
   return (
     <>
       {cart.map((l) => {
         const p = byId(l.id), s = p.sizes[l.w] ?? { label: "", price: 0 };
         return (
-          <div key={l.key} className={"ln" + (compact ? " sm" : "")}>
+          <div key={l.key} className={"ln" + (compact ? " sm" : "") + (fresh.includes(l.key) ? " fresh" : "")}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img className="lnImg" src={p.img} alt="" />
             <div className="lnTx">
