@@ -1,15 +1,12 @@
 import Link from "next/link";
-import { preload } from "react-dom";
 import AutoVideo from "@/components/AutoVideo";
 export default function Hero() {
-  // the hero poster is the LCP element (CSS background + video poster): fetch it at high priority from the document head
-  preload("/videos/hero-poster.jpg", { as: "image", fetchPriority: "high" });
   // Layout lives in globals.css (.hero*): height bounded by the viewport (svh on phones), bottom-anchored content.
   return (
 <>
 {/* HERO: full-bleed video */}
 <section className="hero">
-  <AutoVideo src="/videos/hero.mp4" poster="/videos/hero-poster.jpg" stillIfBlocked aria-hidden="true" className="heroVid" />
+  <AutoVideo src="/videos/hero.mp4" poster="/videos/hero-poster.jpg" stillIfBlocked preloadPoster aria-hidden="true" className="heroVid" />
   <div aria-hidden="true" className="heroShade"></div>
   <div id="top" className="heroInner">
     <span className="heroEyebrow enter e1">WADI · MEDJOOL</span>
