@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { money } from "@/lib/st";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useShop } from "@/components/ShopProvider";
+import Related from "@/components/Related";
+import { Was } from "@/components/Price";
 import { detailImage } from "@/lib/cardImage";
 import { SHIPPING, FREE_SHIPPING_FROM, type Product } from "@/lib/products";
 
@@ -53,7 +55,8 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
   const closeRef = useRef(close);
   closeRef.current = close;
   useEffect(() => {
-    const k = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); };
+    // a related product opened from a directly loaded page sits over it: Escape closes only the one on top
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape" && Array.from(document.querySelectorAll(".pdx")).at(-1) === rootRef.current) closeRef.current(); };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
@@ -110,9 +113,9 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
     if (mode === "overlay") router.back(); else setPicks(firstPick(cur.sizes.length));
   };
 
-  // entrance order: crumbs, eyebrow, name, lead, notes, rule, size list, shipping line
+  // entrance order: crumbs, eyebrow, name, lead, notes, rule, size list, shipping line, related strip
   let k = 0;
-  const sCrumbs = k++, sEyebrow = k++, sName = k++, sLead = k++, sNotes = cur.notes ? k++ : -1, sRule = k++, sSizes = k++, sShip = k++;
+  const sCrumbs = k++, sEyebrow = k++, sName = k++, sLead = k++, sNotes = cur.notes ? k++ : -1, sRule = k++, sSizes = k++, sShip = k++, sRel = k++;
 
   return (
     <div ref={rootRef} role="dialog" aria-modal="true" aria-label={cur.name} className={"pdx" + (closing ? " closing" : "")} data-mode={mode}>
@@ -149,7 +152,7 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
                 return (
                   <li key={s.label + i} className={"pdxSize pdxIn" + (q > 0 ? " on" : "")} style={slot(sSizes, i)} onClick={(e) => { if (!(e.target as Element).closest("button") && !q) step(i, 1); }}>
                     <span className="nm">{s.label}</span>
-                    <span className="pr">{money(s.price)}</span>
+                    <span className="pr"><Was s={s} />{money(s.price)}</span>
                     <span className="pdxStep">
                       <button type="button" onClick={() => step(i, -1)} aria-label={"أقل " + s.label}>–</button>
                       <span className={"q" + (q === 0 ? " zero" : "")} aria-live="polite">{q.toLocaleString("ar-EG")}</span>
@@ -160,6 +163,7 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
               })}
             </ul>
             <p className="pdxShip pdxIn" style={slot(sShip)}>{shipLine}</p>
+            <Related id={cur.id} replace={mode === "overlay"} style={slot(sRel)} />
             <div ref={endRef} aria-hidden="true" />
           </div>
 

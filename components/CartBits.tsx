@@ -40,9 +40,10 @@ export function Lines({ compact = false, fresh = [] }: { compact?: boolean; fres
   );
 }
 
-/** «باقي ٢٣٠ ج.م وتوصل لشحن مجاني» with a thin progress bar; «الشحن مجاني ✓» once the subtotal reaches the threshold. */
-export function ShipNudge({ subtotal }: { subtotal: number }) {
-  if (subtotal <= 0) return null;
+/** «باقي ٢٣٠ ج.م وتوصل لشحن مجاني» with a thin progress bar; «الشحن مجاني ✓» once the subtotal reaches the threshold.
+ *  An empty cart shows nothing, unless `always` (the product page). */
+export function ShipNudge({ subtotal, always }: { subtotal: number; always?: boolean }) {
+  if (subtotal <= 0 && !always) return null;
   const free = subtotal >= FREE_SHIPPING_FROM;
   return (
     <div className={"nudge" + (free ? " free" : "")} role="status">

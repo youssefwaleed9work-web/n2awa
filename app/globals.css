@@ -165,7 +165,7 @@ input::placeholder{color:#7F8C84}
 /* ---- additions for the Next.js port (not in the reference) ---- */
 html{scroll-behavior:auto;direction:ltr}
 body{direction:rtl}
-.siteHead{background:linear-gradient(180deg,rgba(14,28,21,.55),rgba(14,28,21,0));border-bottom:1px solid transparent;box-shadow:none;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:background .5s ease,box-shadow .5s ease,border-color .5s ease,height .5s ease,margin-bottom .5s ease}
+.siteHead{box-sizing:border-box;background:linear-gradient(180deg,rgba(14,28,21,.55),rgba(14,28,21,0));border-bottom:1px solid transparent;box-shadow:none;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:background .5s ease,box-shadow .5s ease,border-color .5s ease,height .5s ease,margin-bottom .5s ease}
 .siteNav{transition:height .5s ease}
 /* scrolled: the bar settles from 84px to 68px; margin-bottom follows height so the page under it never moves */
 .siteHead.scrolled,.siteHead.scrolled .siteNav{height:68px!important}.siteHead.scrolled{margin-bottom:-68px!important}
@@ -583,44 +583,59 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .ocCtas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}
 @media (prefers-reduced-motion: reduce){.drawC,.drawK{stroke-dashoffset:0}}
 
-/* ---- home: «ليه نقاوة؟» (components/home/Craft.tsx + Thread.tsx) ---- */
-.cr{position:relative;background:#1F3B2D;color:#F5F0E6}
-.crAnchor{position:absolute;top:0;right:0}
-.crIn{max-width:1240px;margin:0 auto;padding:clamp(64px,7vw,104px) clamp(20px,3vw,40px) clamp(56px,6vw,88px)}
-.crHead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
-.crEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
-.cr h2{margin:0;font-family:Amiri,serif;font-weight:700;font-size:clamp(40px,4.4vw,60px);line-height:1.15;color:#D4B98A}
-.crLead{margin:4px auto 0;max-width:58ch;font-size:16.5px;line-height:1.95;color:#C9D2CB}
-.crPromise{margin:clamp(48px,5vw,68px) 0 0;text-align:center;font-family:Amiri,serif;font-size:22px;line-height:1.5;color:#E4DACA}
-/* the four points: one row on one gold hairline; each numeral sits on the line, which passes behind it */
-.pts{list-style:none;margin:clamp(48px,5.4vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:48px}
-.pt{position:relative;display:flex;flex-direction:column;align-items:flex-start;padding:0 40px;min-width:0}
-/* one segment per column, edge to edge: together they read as a single line across the row */
-.ptRule{position:absolute;top:13px;right:0;left:0;height:1px;background:rgba(212,185,138,.22);transform-origin:right}
-.ptN{position:relative;margin-inline-start:-14px;padding:0 14px;background:#1F3B2D;
-  font-family:'Cormorant Garamond',Amiri,serif;font-size:26px;line-height:26px;height:26px;font-weight:500;letter-spacing:1px;
-  color:transparent;-webkit-text-stroke:1px rgba(212,185,138,.55)}
-.ptT{margin-top:18px;font-family:Amiri,serif;font-weight:700;font-size:21px;line-height:1.35;color:#F5F0E6}
-.ptD{margin-top:6px;max-width:26ch;font-size:14.5px;line-height:1.75;color:#A9B5AD}
-@media (max-width:900px){.pts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:600px){.pts{grid-template-columns:minmax(0,1fr);row-gap:40px}.pt{padding:0 24px}}
-/* reveal (armed after mount; without JS it is all simply shown): the line draws from the start edge over 1.1s (each
-   column's segment in turn, linear so they join into one stroke), each numeral fades in as the line reaches it, and its
-   title and copy rise 16px behind it, 140ms apart */
-.pts{--seg:calc(1.1s / var(--n,4))}
-.pts.armed:not(.on) .ptRule{transform:scaleX(0)}
-.pts.armed:not(.on) .ptN{opacity:0}
-.pts.armed:not(.on) .ptT,.pts.armed:not(.on) .ptD{opacity:0;transform:translateY(16px)}
-.pts.on .ptRule{transition:transform var(--seg) linear;transition-delay:calc(var(--k) * var(--seg))}
-.pts.on .ptN{transition:opacity .5s ease;transition-delay:calc(var(--k) * var(--seg) + .06s)}
-.pts.on .ptT,.pts.on .ptD{transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
-.pts.on .ptT{transition-delay:calc(var(--k) * var(--seg) + .2s)}
-.pts.on .ptD{transition-delay:calc(var(--k) * var(--seg) + .34s)}
-/* reduced motion: a plain fade (beats the global animation/transition kill by specificity) */
-@media (prefers-reduced-motion: reduce){
-  .pts.pts.armed .ptRule,.pts.pts.armed .ptN,.pts.pts.armed .ptT,.pts.pts.armed .ptD{transform:none!important;transition:opacity .6s ease!important}
-  .pts.pts.armed:not(.on) .ptRule{opacity:0}
+/* ---- section heads on green (best sellers, reviews, /corporate + /quote) ---- */
+.secHead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.secEn{font-family:'Cormorant Garamond',serif;letter-spacing:6px;font-size:13px;color:#D4B98A}
+.secHead h2{margin:0;font-family:Amiri,serif;font-weight:700;font-size:clamp(40px,4.4vw,60px);line-height:1.15;color:#F5F0E6}
+
+/* ---- home: «الأكثر مبيعاً» (components/home/BestSellers.tsx), the /products card ---- */
+.bs{background:#233F2E;color:#F5F0E6;scroll-margin-top:68px}
+.bsIn{max-width:1280px;margin:0 auto;padding:clamp(60px,7vw,104px) clamp(20px,4vw,64px) clamp(52px,6vw,88px);display:flex;flex-direction:column;align-items:center;gap:clamp(30px,4vw,52px)}
+@media (min-width:1100px){
+  .pGrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pGrid.four .pCellIn{padding-inline:22px}
+  .pGrid.four .pName{font-size:32px}
 }
+.bsAll{padding:4px 0;font-size:16px;font-weight:500;color:#D4B98A;border-bottom:1px solid rgba(212,185,138,.4);transition:border-color .3s}
+.bsAll:hover{border-bottom-color:#D4B98A}
+.bsAll:focus-visible{outline:2px solid #D4B98A;outline-offset:4px}
+
+/* ---- discounts: only when /admin holds a real, higher previous price (components/Price.tsx) ---- */
+.was{margin-inline-end:8px;font:400 14px 'IBM Plex Sans Arabic',sans-serif;color:#8A8F88;text-decoration:line-through}
+.pCell,.relCard{position:relative}
+.saleTag{position:absolute;top:14px;right:14px;z-index:1;padding:4px 8px;border-radius:2px;background:#F8E9E4;color:#8A2E1F;font-size:13px;font-weight:600;line-height:1.2}
+
+/* ---- home: «آراء عملائنا» (components/home/Reviews.tsx) ----
+   The track holds two identical halves and moves by exactly half its width; the gutters are padding inside the items, never a
+   gap between the halves, so the loop point can't jump. */
+.rv{background:#1F3B2D;color:#F5F0E6;padding:clamp(60px,7vw,104px) 0;overflow:hidden}
+.rvView{max-width:1440px;margin:clamp(30px,4vw,52px) auto 0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 100px,#000 calc(100% - 100px),transparent);mask-image:linear-gradient(90deg,transparent,#000 100px,#000 calc(100% - 100px),transparent)}
+.rvTrack{display:flex;width:max-content;will-change:transform;animation:rvRun calc(var(--sets,1) * 55s) linear infinite}
+@keyframes rvRun{from{transform:translate3d(0,0,0)}to{transform:translate3d(50%,0,0)}}
+.rvView:hover .rvTrack,[data-off] .rvTrack,.scrollLocked .rvTrack{animation-play-state:paused}
+.rvHalf{display:flex;flex:none;align-items:stretch;margin:0;padding:0;list-style:none}
+.rvItem{flex:none;display:flex;box-sizing:border-box;width:360px;padding:0 10px}
+.rvCard{flex:1;min-width:320px;box-sizing:border-box;margin:0;padding:22px 26px 24px;display:flex;flex-direction:column;align-items:flex-start;text-align:right;
+  border:1px solid rgba(212,185,138,.2);border-radius:2px;background:rgba(245,240,230,.03)}
+.rvQ{height:34px;font-family:Amiri,serif;font-size:44px;line-height:1.1;color:rgba(212,185,138,.45)}
+.rvCard blockquote{margin:0 0 18px;font-size:15.5px;line-height:1.8;color:#E4DACA;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+.rvLine{display:block;width:28px;height:1px;margin-top:auto;background:#D4B98A}
+.rvCard figcaption{margin-top:12px;font-size:14px;font-weight:600;color:#F5F0E6}
+/* reduced motion: each review once, in a still row that can be scrolled by hand */
+@media (prefers-reduced-motion: reduce){
+  .rvView{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .rvTrack{will-change:auto;margin-inline:auto}
+  .rvHalf[aria-hidden],.rvItem[aria-hidden]{display:none}
+}
+
+/* ---- /corporate and /quote: the green page header (it also sits under the transparent site header) ---- */
+.pgHead{position:relative;isolation:isolate;overflow:hidden;background:#1F3B2D;color:#F5F0E6}
+.pgHeadIn{position:relative;max-width:760px;margin:0 auto;padding:clamp(36px,5vw,72px) 24px clamp(44px,5vw,76px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.pgHead h1{margin:0;font-family:Amiri,serif;font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1.2}
+.pgHead p{margin:0;max-width:52ch;font-size:16.5px;line-height:1.9;color:#E4DACA}
+.pgHead.photo img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;display:block}
+.pgHead.photo .corpShade{z-index:-1;background:rgba(16,32,23,.72)}
 
 /* ---- home: corporate offer strip + quote form (components/home/OrderForm.tsx) ---- */
 .ordSec{position:relative;isolation:isolate;background:#F5F0E6;color:#1F2A24}
@@ -636,6 +651,7 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .corpChip{display:inline-flex;align-items:center;gap:10px;padding:6px 16px;border:1px solid #D4B98A;background:rgba(212,185,138,.14);font-size:15px}
 .corpChip b{font-family:Amiri,serif;font-weight:700;font-size:22px;color:#D4B98A}
 .corpLine{margin:0;font-family:Amiri,serif;font-size:clamp(20px,2vw,26px);line-height:1.5;color:#F5F0E6}
+.corpLinks{display:flex;flex-wrap:wrap;gap:8px 24px}
 .corpPick{background:none;border:0;border-bottom:1px solid rgba(212,185,138,.6);color:#D4B98A;font-size:14px;padding:2px 0;cursor:pointer}
 .corpPick:focus-visible{outline:2px solid #D4B98A;outline-offset:3px}
 #order{scroll-margin-top:68px}
@@ -644,8 +660,6 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .pcMeta{min-height:196px}
 .pcFrom{margin:-8px 0 18px;font-size:14px;color:#4F554F}
 .pcFrom b{font-family:Amiri,serif;font-weight:700;font-size:22px;color:#9C7A40;margin-inline-start:4px}
-
-#why{scroll-margin-top:68px}
 
 /* ---- home: «اطلب عرض سعر» card (components/home/OrderForm.tsx) ----
    One centred card on the deep green, square-cornered like the rest of the brand; contacts and «إزاي بنشتغل» sit under it
@@ -755,11 +769,14 @@ html.anncOff .annc{display:none}
 /* ---- cart drawer: pinned to the start edge (left, in RTL) with the page visible behind the scrim. Phones get 86vw, not
    100%: the strip of scrim says the page is still there and is the obvious place to tap to close. ---- */
 .cartScrim{position:absolute;inset:0;background:rgba(10,20,15,.45);cursor:pointer;animation:dIn .3s both}
-.cartDrawer{position:absolute;top:0;bottom:0;left:0;width:min(440px,92vw);background:#1F3B2D;color:#F5F0E6;display:flex;flex-direction:column;
+.cartDrawer{--cp:28px;position:absolute;top:0;bottom:0;left:0;width:min(440px,92vw);background:#1F3B2D;color:#F5F0E6;display:flex;flex-direction:column;
   box-shadow:24px 0 60px -30px rgba(0,0,0,.6);animation:drawerIn .45s cubic-bezier(.2,.7,.2,1) both;outline:none}
-@media (max-width:699px){.cartDrawer{width:86vw}}
+/* phones: smaller photo, stepper and gutters, so the name and size keep a readable column */
+@media (max-width:699px){.cartDrawer{--cp:18px;width:86vw}
+  .cartDrawer .ln{gap:10px}.cartDrawer .lnImg{width:56px;height:56px}.cartDrawer .lnNm{font-size:20px}
+  .cartDrawer .lnStep button{width:30px;height:34px}.cartDrawer .lnStep span{min-width:20px;font-size:14px}.cartDrawer .lnX{width:28px}}
 /* the line(s) just added: on top, gold tint + gold edge bar on the start side, fading out */
-.ln.fresh{margin:0 -28px;padding-inline:28px;animation:lnFresh 2.6s .35s ease both}
+.ln.fresh{margin:0 calc(-1 * var(--cp,28px));padding-inline:var(--cp,28px);animation:lnFresh 2.6s .35s ease both}
 @keyframes lnFresh{0%,45%{background:rgba(212,185,138,.14);box-shadow:inset -2px 0 0 #D4B98A}100%{background:rgba(212,185,138,0);box-shadow:inset -2px 0 0 rgba(212,185,138,0)}}
 
 /* ---- size picker (grid cards with more than one size): centred modal on desktop, bottom sheet on phones ---- */
@@ -792,3 +809,35 @@ html.anncOff .annc{display:none}
 }
 @keyframes szpUp{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion: reduce){.szpSheet,.cartDrawer,.ln.fresh{animation-duration:.01s}}
+
+/* ---- product page: «كمّل طلبك» (components/Related.tsx), the end of the ivory panel ---- */
+.rel{margin-top:26px;min-width:0}
+.rel .nudge{color:#4F554F;margin-bottom:24px}
+.rel .nudgeBar{height:2px;background:#E0D6C5}
+.rel .nudgeBar i{background:#C2A26B}
+.rel .nudge.free{color:#7A6134}
+.relSec{border-top:1px solid #E0D6C5;padding-top:18px}
+.pdxBuy .relH{margin:0 0 14px;font-family:Amiri,serif;font-weight:700;font-size:22px;line-height:1.3;color:#1F2A24}
+.relRow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.relCard{box-sizing:border-box;min-width:0;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #E0D6C5;border-radius:2px;background:#FBF8F2}
+.relImg{flex:none;display:block;width:96px;height:96px}
+.relImg img{width:96px;height:96px;object-fit:contain;display:block;filter:drop-shadow(0 8px 10px rgba(60,45,25,.18))}
+.relImg:focus-visible,.relNm:focus-visible{outline:2px solid #9C7A40;outline-offset:2px}
+.relTx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.relNm,.relNm:hover{font-size:16px;font-weight:500;line-height:1.4;color:#1F2A24}
+.relPr{font-size:14px;line-height:1.5;color:#7A6134}
+.relAdd{width:100%;min-height:40px;margin-top:6px;padding:0 8px;font-size:13px;white-space:nowrap}
+.relCard .saleTag{top:8px;right:8px;padding:3px 6px;font-size:12px}
+/* phones / tablets: one swipeable row to the screen's edges, 1.4 cards in view so the next one is obviously there */
+@media (max-width:900px){
+  .relRow{display:flex;margin-inline:-22px;padding:0 22px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:22px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .relRow::-webkit-scrollbar{display:none}
+  .relCard{flex:0 0 calc((100vw - 34px) / 1.4);max-width:300px;scroll-snap-align:start}
+}
+@media (min-width:901px) and (max-width:1160px){.relCard{flex-direction:column;align-items:stretch;text-align:center}.relImg{margin:0 auto}.relTx{align-items:center}}
+/* /corporate and /quote: the page header above already carries the space (and on /quote, the heading) */
+.pgHead + .ordSec .qCard{margin-top:clamp(8px,2vw,24px)}
+.pgHead + .ordSec .qForm:first-child{margin-top:0}
+/* phones: two 100px fades would leave under half the screen readable */
+@media (max-width:699px){.rvView{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+  .rvItem{width:336px;padding:0 8px}}

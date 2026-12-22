@@ -8,6 +8,8 @@ import AnnounceBar from "@/components/AnnounceBar";
 import { ANNC_BOOT } from "@/lib/announce";
 import Footer from "@/components/Footer";
 import PerfBits from "@/components/PerfBits";
+import JsonLd from "@/components/JsonLd";
+import { organizationLd } from "@/lib/seo";
 
 export const revalidate = 300;
 
@@ -16,6 +18,7 @@ export default async function SiteLayout({ children, modal }: { children: ReactN
   return (
     <div dir="rtl" style={st("font-family: 'IBM Plex Sans Arabic', sans-serif; color: #F5F0E6; background: #1F3B2D; width: 100%")}>
       <ShopProvider products={products}>
+        <JsonLd data={organizationLd} />
         <Intro />
         <script dangerouslySetInnerHTML={{ __html: ANNC_BOOT }} />
         <AnnounceBar />

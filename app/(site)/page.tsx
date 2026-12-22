@@ -1,19 +1,26 @@
-import type { Metadata } from "next";
 import Hero from "@/components/home/Hero";
 import Products from "@/components/home/Products";
-import Craft from "@/components/home/Craft";
+import BestSellers from "@/components/home/BestSellers";
+import Reviews from "@/components/home/Reviews";
 import OrderForm from "@/components/home/OrderForm";
+import JsonLd from "@/components/JsonLd";
+import { pageMeta, websiteLd } from "@/lib/seo";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = pageMeta({
+  title: "نقاوة — تمور مختارة",
+  description: "تمور مختارة ومفروزة قبل ما تتعبّى: وادي ومجدول وتمر محشي لوز وكاجو وعجوي مفروم. اطلب أونلاين والدفع عند الاستلام، وبنشحن لكل محافظات مصر.",
+  path: "/", image: "/images/og/home.jpg", imageAlt: "تمور نقاوة",
+});
 
-// Shop first: hero → products → why us (the journey) → corporate offer + quote form → footer.
-// «ليه نقاوة؟» was folded into Craft (its two strongest lines); the rest repeated the journey, so it is gone.
+// Shop first: hero → products → best sellers → reviews → corporate offer + quote form → footer.
 export default function Home() {
   return (
     <>
+      <JsonLd data={websiteLd} />
       <Hero />
       <Products />
-      <Craft />
+      <BestSellers />
+      <Reviews />
       <OrderForm />
     </>
   );

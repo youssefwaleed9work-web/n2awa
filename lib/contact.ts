@@ -1,11 +1,5 @@
 // Shared by the storefront, the order confirmation page and /admin. No server-only imports here.
 
-/** WhatsApp / phone, as shown and as wa.me wants it. */
-export const PHONE_DISPLAY = "010 2351 0456";
-export const WA_NUMBER = "201023510456";
-export const WA_GREETING = "أهلاً نقاوة، عندي سؤال عن التمور";
-export const waHref = (text = WA_GREETING) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-
 /** Shown next to every confirm button. Change it here when the real delivery window changes. */
 export const DELIVERY_NOTE = "التوصيل خلال ٢–٤ أيام داخل القاهرة والجيزة";
 

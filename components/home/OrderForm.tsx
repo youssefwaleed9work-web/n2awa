@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import Link from "next/link";
 import { submitDoc, warmFirestore } from "@/lib/submitDoc";
 import { useShop } from "@/components/ShopProvider";
-import { EMAIL, PHONE_DISPLAY, PHONE_RE, PHONE_RULE, latinDigits, mailHref, orderRef, waHref } from "@/lib/contact";
+import { CORP_LINE, CorpPhotos } from "@/components/home/Corp";
+import { EMAIL, PHONE_RE, PHONE_RULE, latinDigits, mailHref, orderRef } from "@/lib/contact";
 
 /**
  * «اطلب عرض سعر» (globals.css, .ordSec / .q*): on ivory, the Ramadan corporate strip, then one centred white card:
@@ -11,6 +13,8 @@ import { EMAIL, PHONE_DISPLAY, PHONE_RE, PHONE_RULE, latinDigits, mailHref, orde
  * Writes { type, contactName, phone, orderDetails, email } to `inquiries`; firestore.rules requires the first four
  * (plus createdAt, added by submitDoc). Fields validate when left and on send. Once sent, the card's body becomes the
  * confirmation in place: nothing closes on its own and the page doesn't move.
+ * `page`: rendered on /corporate or /quote. Their own header carries the offer / the <h1>, so the strip (and on /quote the
+ * card's heading) is left out, and the matching type is preselected.
  */
 
 const EMPTY = { name: "", phone: "", details: "", email: "" };
@@ -31,8 +35,9 @@ const Ico = ({ children }: { children: ReactNode }) => (
   <svg className="qIco" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 
-export default function OrderForm() {
+export default function OrderForm({ page }: { page?: "corporate" | "quote" }) {
   const { inq, setInq } = useShop();
+  useEffect(() => { if (page) setInq(page === "corporate" ? "corp" : "bulk"); }, [page]);
   const [f, setF] = useState<F>(EMPTY);
   const [touched, setTouched] = useState<Partial<Record<Req, boolean>>>({});
   const [err, setErr] = useState("");
@@ -80,7 +85,7 @@ export default function OrderForm() {
       setDone({ ref: orderRef(ref.id), phone: ph });
       setF(EMPTY); setTouched({});
     } catch {
-      setErr("حصلت مشكلة وإحنا بنبعت الطلب. جرّب تاني بعد شوية أو كلمنا على واتساب.");
+      setErr("حصلت مشكلة وإحنا بنبعت الطلب. جرّب تاني بعد شوية أو ابعتلنا على " + EMAIL);
     } finally { setSending(false); }
   };
 
@@ -90,26 +95,25 @@ export default function OrderForm() {
     <section id="order" className="ordSec">
       <div className="ordWrap">
         {/* the Ramadan corporate offer, folded into the top of the quote section */}
-        <div id="contact" className="corpStrip sr">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="bgA" src="/images/corporate/corporate-1.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="bgB" src="/images/corporate/corporate-2.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <div className="corpShade" aria-hidden="true" />
+        {!page && <div id="contact" className="corpStrip sr">
+          <CorpPhotos />
           <div className="corpIn">
             <span className="corpEn">RAMADAN GIFTING</span>
             <span className="corpChip"><b>خصم ١٠٪</b>على هدايا الشركات</span>
-            <p className="corpLine">باكدجات هدايا رمضان فاخرة بلوجو شركتك، من عشرات لآلاف، ونسلّمها قبل رمضان.</p>
-            {!corp && !done && <button type="button" className="corpPick" onClick={() => pick("corp")}>اطلب عرض للشركات ↓</button>}
+            <p className="corpLine">{CORP_LINE}</p>
+            <div className="corpLinks">
+              {!corp && !done && <button type="button" className="corpPick" onClick={() => pick("corp")}>اطلب عرض للشركات ↓</button>}
+              <Link href="/corporate" className="corpPick">صفحة هدايا الشركات ←</Link>
+            </div>
           </div>
-        </div>
+        </div>}
 
         <div className="qCard">
-          <div className="qHead">
+          {page !== "quote" && <div className="qHead">
             <span className="qEn">REQUEST A QUOTE</span>
             <h2>اطلب عرض سعر</h2>
             <p>للكميات الكبيرة أو هدايا الشركات. ابعتلنا التفاصيل وهنرد عليك بعرض سعر.</p>
-          </div>
+          </div>}
 
           {done ? (
             <div className="qDone" role="status">
@@ -161,11 +165,6 @@ export default function OrderForm() {
         </div>
 
         <ul className="qContacts" aria-label="تواصل معانا">
-          <li>
-            <Ico><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"></path><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1.2-1.2 2 1-.5 1.7c-3.6.3-7.9-4-7.6-7.6l1.7-.5 1 2z"></path></Ico>
-            <span className="l">واتساب</span>
-            <a className="v" href={waHref()} target="_blank" rel="noopener noreferrer" dir="ltr">{PHONE_DISPLAY}</a>
-          </li>
           <li>
             <Ico><rect x="3" y="5" width="18" height="14" rx="1"></rect><path d="M3 7l9 6 9-6"></path></Ico>
             <span className="l">إيميل</span>

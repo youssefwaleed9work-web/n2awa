@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { st, money } from "@/lib/st";
-import { EMAIL, PHONE_DISPLAY, mailHref } from "@/lib/contact";
+import { EMAIL, mailHref } from "@/lib/contact";
 import { useModal } from "@/lib/useModal";
 import { useShop } from "@/components/ShopProvider";
 import CheckoutView from "@/components/Checkout";
@@ -11,8 +11,8 @@ import { Arrow, XIcon, Lines, ShipNudge } from "@/components/CartBits";
 function Menu() {
   const { setMenu } = useShop();
   const close = () => setMenu(false);
-  // products → why us → corporate offer + quote form. «التمور» is the /products page; the other two are home-page sections.
-  const items: [string, string][] = [["/products", "التمور"], ["/#why", "ليه نقاوة"], ["/#contact", "هدايا الشركات"]];
+  // products → best sellers → corporate offer + quote form. «التمور» is the /products page; the other two are home-page sections.
+  const items: [string, string][] = [["/products", "التمور"], ["/#best-sellers", "الأكثر مبيعاً"], ["/#contact", "هدايا الشركات"]];
   const it = (i: number, c: string, last: boolean) => st(`--i: ${i}; font-family: Amiri, serif; font-size: 40px; color: ${c}; padding: 10px 0${last ? "" : "; border-bottom: 1px solid rgba(245,240,230,0.1)"}`);
   return (
     <div role="dialog" aria-modal="true" aria-label="القائمة" style={st("position: fixed; inset: 0; z-index: 90; background: #1F3B2D; color: #F5F0E6; display: flex; flex-direction: column; padding: 22px 24px 40px; animation: dIn .35s both")}>
@@ -28,7 +28,7 @@ function Menu() {
           لوحة التحكم
         </Link>
       </nav>
-      <span style={st("font-size: 14px; color: #A9B5AD")} dir="ltr">{PHONE_DISPLAY} · <a href={mailHref} dir="ltr" style={st("color: inherit")}>{EMAIL}</a></span>
+      <span style={st("font-size: 14px; color: #A9B5AD")} dir="ltr"><a href={mailHref} dir="ltr" style={st("color: inherit")}>{EMAIL}</a></span>
     </div>
   );
 }
@@ -57,7 +57,7 @@ function CartDrawer() {
           </div>
         ) : (
           <>
-            <div style={st("flex: 1; overflow-y: auto; direction: ltr")}><div style={st("direction: rtl; padding: 8px 28px")}>
+            <div style={st("flex: 1; overflow-y: auto; direction: ltr")}><div style={st("direction: rtl; padding: 8px var(--cp)")}>
               <Lines fresh={fresh} />
             </div></div>
             <div style={st("padding: 20px 28px calc(28px + env(safe-area-inset-bottom));border-top: 1px solid rgba(245,240,230,0.12); display: flex; flex-direction: column; gap: 12px")}>

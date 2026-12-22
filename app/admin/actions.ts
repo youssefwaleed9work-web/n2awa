@@ -5,6 +5,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { listProductImages } from "@/lib/productImages";
 import type { ProductDoc } from "@/lib/products";
 import { CATALOG_TAG } from "@/lib/catalog";
+import { REVIEWS_TAG } from "@/lib/reviews";
 import { COOKIE, credentialsOk, isAdmin, rateLimited, recordFail, sessionToken } from "@/lib/adminAuth";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { FieldValue } from "firebase-admin/firestore";
@@ -32,7 +33,7 @@ type Res = { ok: boolean; error?: string };
 // ---------------- orders & enquiries ----------------
 
 export type DashboardData =
-  | { ok: true; orders: AdminOrder[]; inquiries: AdminInquiry[]; productCount: number }
+  | { ok: true; orders: AdminOrder[]; inquiries: AdminInquiry[]; productCount: number; reviewCount: number }
   | { ok: false; error: string };
 
 /** Everything the dashboard shows, newest first, as plain serialisable objects. */
@@ -40,12 +41,13 @@ export async function loadDashboard(): Promise<DashboardData> {
   if (!(await isAdmin())) return { ok: false, error: "انتهت الجلسة. سجّل دخول تاني." };
   try {
     const db = adminDb();
-    const [o, i, p] = await Promise.all([
+    const [o, i, p, r] = await Promise.all([
       db.collection("orders").orderBy("createdAt", "desc").limit(200).get(),
       db.collection("inquiries").orderBy("createdAt", "desc").limit(200).get(),
       productNames(),
+      db.collection("reviews").count().get(),
     ]);
-    return { ok: true, orders: o.docs.map((d) => toOrder(d, p.names)), inquiries: i.docs.map(toInquiry), productCount: p.count };
+    return { ok: true, orders: o.docs.map((d) => toOrder(d, p.names)), inquiries: i.docs.map(toInquiry), productCount: p.count, reviewCount: r.data().count };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
@@ -71,21 +73,25 @@ const str = (v: unknown, max = 2000) => String(v ?? "").trim().slice(0, max);
 
 export async function saveProduct(input: {
   id: string; nameAr: string; nameLatin: string; short: string; lead: string; notes: string;
-  cardImage: string; detailImage: string; available: boolean; sizes: { label: string; price: number }[];
+  cardImage: string; detailImage: string; available: boolean; sizes: { label: string; price: number; compareAtPrice: number | null }[];
+  isBestSeller: boolean; bestSellerOrder: number | null;
 }): Promise<Res> {
   await need();
   const id = str(input.id, 60);
   if (!/^[a-z0-9-]+$/.test(id)) return { ok: false, error: "id غير صالح" };
   const nameAr = str(input.nameAr, 80), nameLatin = str(input.nameLatin, 80);
   if (!nameAr || !nameLatin) return { ok: false, error: "الاسم العربي واللاتيني مطلوبين." };
-  const sizes = (input.sizes ?? []).map((s) => ({ label: str(s.label, 80), price: Number(s.price) }));
+  const sizes = (input.sizes ?? []).map((s) => ({ label: str(s.label, 80), price: Number(s.price), compareAtPrice: s.compareAtPrice == null ? null : Number(s.compareAtPrice) }));
   if (!sizes.length) return { ok: false, error: "لازم يبقى فيه حجم واحد على الأقل." };
   if (sizes.some((s) => !s.label || !Number.isFinite(s.price) || s.price <= 0)) return { ok: false, error: "كل حجم محتاج اسم وسعر أكبر من صفر." };
+  if (sizes.some((s) => s.compareAtPrice !== null && !(Number.isFinite(s.compareAtPrice) && s.compareAtPrice > s.price))) return { ok: false, error: "السعر قبل الخصم لازم يكون أعلى من السعر الحالي، أو سيبه فاضي." };
+  const bestSellerOrder = input.bestSellerOrder == null ? null : Number(input.bestSellerOrder);
+  if (bestSellerOrder !== null && !Number.isFinite(bestSellerOrder)) return { ok: false, error: "ترتيب الأكثر مبيعاً لازم يكون رقم." };
   const imgs = await listProductImages();
   if (!imgs.includes(input.cardImage) || !imgs.includes(input.detailImage)) return { ok: false, error: "الصورة لازم تكون من الملفات الموجودة في المشروع." };
   const ref = adminDb().collection("products").doc(id);
   if (!(await ref.get()).exists) return { ok: false, error: "المنتج مش موجود." };
-  await ref.update({ nameAr, nameLatin, short: str(input.short), lead: str(input.lead), notes: str(input.notes), cardImage: input.cardImage, detailImage: input.detailImage, available: !!input.available, sizes });
+  await ref.update({ nameAr, nameLatin, short: str(input.short), lead: str(input.lead), notes: str(input.notes), cardImage: input.cardImage, detailImage: input.detailImage, available: !!input.available, sizes, isBestSeller: !!input.isBestSeller, bestSellerOrder });
   revalidatePath("/admin/products");
   return { ok: true };
 }
@@ -99,7 +105,7 @@ export async function createProduct(fd: FormData) {
   const all = await col.get();
   const order = all.docs.reduce((m, d) => Math.max(m, Number(d.data().order) || 0), 0) + 1;
   const img = (await listProductImages())[0] ?? "";
-  const doc: ProductDoc = { id, nameAr, nameLatin, short: "", lead: "", notes: "", specsR: [], specsL: [], cardImage: img, detailImage: img, sizes: [], order, available: false };
+  const doc: ProductDoc = { id, nameAr, nameLatin, short: "", lead: "", notes: "", specsR: [], specsL: [], cardImage: img, detailImage: img, sizes: [], order, available: false, isBestSeller: false, bestSellerOrder: null };
   await col.doc(id).set(doc);
   revalidatePath("/admin/products");
 }
@@ -124,4 +130,56 @@ export async function refreshSite() {
   await need();
   updateTag(CATALOG_TAG);
   revalidatePath("/", "layout");
+}
+
+// ---------------- reviews ----------------
+// Unlike products, a change here is live at once: unpublishing a review has to take it off the site straight away.
+
+const reviewsCol = () => adminDb().collection("reviews");
+const reviewsChanged = () => { updateTag(REVIEWS_TAG); revalidatePath("/admin/reviews"); };
+const reviewFields = (input: { name: string; text: string }) => ({ name: str(input.name, 80), text: str(input.text, 1000) });
+const NO_REVIEW = "الاسم ونص الرأي مطلوبين.";
+
+export async function saveReview(input: { id: string; name: string; text: string }): Promise<Res> {
+  await need();
+  const f = reviewFields(input), id = str(input.id, 60);
+  if (!id || !f.name || !f.text) return { ok: false, error: NO_REVIEW };
+  try { await reviewsCol().doc(id).update(f); } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+  reviewsChanged();
+  return { ok: true };
+}
+
+/** Added unpublished, at the end of the list. */
+export async function addReview(input: { name: string; text: string }): Promise<Res> {
+  await need();
+  const f = reviewFields(input);
+  if (!f.name || !f.text) return { ok: false, error: NO_REVIEW };
+  try {
+    const order = (await reviewsCol().get()).docs.reduce((m, d) => Math.max(m, Number(d.data().order) || 0), 0) + 1;
+    await reviewsCol().add({ ...f, order, published: false, createdAt: FieldValue.serverTimestamp() });
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+  reviewsChanged();
+  return { ok: true };
+}
+
+export async function publishReview(id: string, published: boolean): Promise<Res> {
+  await need();
+  try { await reviewsCol().doc(str(id, 60)).update({ published: !!published }); } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+  reviewsChanged();
+  return { ok: true };
+}
+
+export async function moveReview(id: string, dir: "up" | "down"): Promise<Res> {
+  await need();
+  try {
+    const ids = (await reviewsCol().get()).docs.sort((a, b) => (Number(a.data().order) || 0) - (Number(b.data().order) || 0)).map((d) => d.id);
+    const i = ids.indexOf(id), j = i + (dir === "up" ? -1 : 1);
+    if (i < 0 || j < 0 || j >= ids.length) return { ok: true };
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    const batch = adminDb().batch();
+    ids.forEach((rid, k) => batch.update(reviewsCol().doc(rid), { order: k + 1 }));
+    await batch.commit();
+  } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+  reviewsChanged();
+  return { ok: true };
 }

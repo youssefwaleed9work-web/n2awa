@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cardImage, detailImage } from "@/lib/cardImage";
-import type { Product } from "@/lib/products";
+import { cheapest, type Product } from "@/lib/products";
 import { money } from "@/lib/st";
+import { Was } from "@/components/Price";
 
 /**
  * Home «منتجاتنا»: centre-stage carousel (reference/products-carousel.html).
@@ -162,7 +163,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
           <div className="pcLatin">{txt.latin}</div>
           <div className="pcAr">{txt.name}</div>
           <p>{txt.short}</p>
-          {txt.sizes.length > 0 && <div className="pcFrom">{txt.sizes.length > 1 ? "يبدأ من " : ""}<b>{money(Math.min(...txt.sizes.map((s) => s.price)))}</b></div>}
+          {txt.sizes.length > 0 && <div className="pcFrom">{txt.sizes.length > 1 ? "يبدأ من " : ""}<b><Was s={cheapest(txt.sizes)} />{money(cheapest(txt.sizes).price)}</b></div>}
         </div>
         <Link href={href} scroll={false} className="btn btn-green pcGo" data-cut={detailImage(active.img)} draggable={false}>
           اطلب دلوقتي<svg className="ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="M11 6l-6 6 6 6"></path></svg>

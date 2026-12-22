@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EMAIL, PHONE_DISPLAY, mailHref, waHref } from "@/lib/contact";
+import { EMAIL, mailHref } from "@/lib/contact";
 
 // Layout and type live in globals.css (.ft*): brand + three link columns on one row, stacking on smaller screens.
 export default function Footer() {
@@ -14,18 +14,17 @@ export default function Footer() {
       </div>
       <nav className="ftCol" aria-label="تسوّق">
         <h2 className="ftH">تسوّق</h2>
-        <Link href="/#products" className="ftA">التمور</Link>
         <Link href="/products" className="ftA">كل المنتجات</Link>
-        <Link href="/#contact" className="ftA">هدايا الشركات</Link>
+        <Link href="/#best-sellers" className="ftA">الأكثر مبيعاً</Link>
+        <Link href="/corporate" className="ftA">هدايا الشركات</Link>
       </nav>
       <nav className="ftCol" aria-label="نقاوة">
         <h2 className="ftH">نقاوة</h2>
-        <Link href="/#why" className="ftA">ليه نقاوة</Link>
-        <Link href="/#order" className="ftA">اطلب عرض سعر</Link>
+        <Link href="/" className="ftA">الرئيسية</Link>
+        <Link href="/quote" className="ftA">اطلب عرض سعر</Link>
       </nav>
       <div className="ftCol">
         <h2 className="ftH">تواصل</h2>
-        <a href={waHref()} className="ftA" dir="ltr" target="_blank" rel="noopener noreferrer">{PHONE_DISPLAY}</a>
         <a href={mailHref} className="ftA" dir="ltr">{EMAIL}</a>
         <span className="ftT">يوميًا من ١٠ ص لـ ١٠ م</span>
       </div>

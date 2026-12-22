@@ -17,7 +17,7 @@ const load = unstable_cache(
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
       .map(fromDoc);
   },
-  ["catalog-v1"],
+  ["catalog-v2"],
   { revalidate: CATALOG_REVALIDATE, tags: [CATALOG_TAG] },
 );
 

@@ -8,9 +8,10 @@ export const metadata: Metadata = { metadataBase: new URL(SITE_URL), title: "Ù†Ù
 // cover: lets the bottom purchase / checkout bars pad themselves with env(safe-area-inset-bottom) on iPhones
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
+// suppressHydrationWarning: ANNC_BOOT (lib/announce.ts) may add a class to <html> before React loads
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ar">
+    <html lang="ar" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

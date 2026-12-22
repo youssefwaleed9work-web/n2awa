@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { usePathname, useRouter } from "next/navigation";
 import { submitDoc, warmFirestore } from "@/lib/submitDoc";
 import { SHIPPING, FREE_SHIPPING_FROM, type Product } from "@/lib/products";
-import { latinDigits, orderStoreKey, type OrderSummary } from "@/lib/contact";
+import { EMAIL, latinDigits, orderStoreKey, type OrderSummary } from "@/lib/contact";
 import { useScrollLock } from "@/lib/scrollLock";
 import Overlays from "@/components/Overlays";
 
@@ -135,7 +135,7 @@ export default function ShopProvider({ children, products }: { children: ReactNo
       setView(null); setCart([]); setFormState(emptyForm);
       router.push(`/order/${ref.id}`);
     } catch {
-      setErr("حصلت مشكلة وإحنا بنبعت الطلب. جرّب تاني بعد شوية أو كلمنا على واتساب.");
+      setErr("حصلت مشكلة وإحنا بنبعت الطلب. جرّب تاني بعد شوية أو ابعتلنا على " + EMAIL);
     } finally { setSending(false); }
   };
 

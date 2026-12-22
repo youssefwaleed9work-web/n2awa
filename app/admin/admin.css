@@ -160,6 +160,23 @@
 
 @media (prefers-reduced-motion: reduce){.adSkel,.adIcon.spin svg{animation:none}.adSaved{animation:none}}
 
+/* ---------------- reviews (/admin/reviews) ---------------- */
+.rvWrap{max-width:820px}
+.rvWrap > p{margin:0 0 14px}
+.rvList{list-style:none;margin:0;padding:0}
+.rvRow{display:flex;flex-direction:column;gap:12px;margin-bottom:12px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.rvRow.off{background:#FBFAF8}
+.rvRow h2{margin:0;font-size:16px}
+.rvTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.rvTop .adIcon:disabled{opacity:.4;cursor:default}
+.rvState{padding:2px 10px;border-radius:999px;background:#F0EEE8;color:var(--muted);font-size:12.5px;font-weight:600}
+.rvState.on{background:#2E6B4A24;color:#205037}
+.rvF{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.rvF input,.rvF textarea{width:100%;padding:9px 12px;border:1px solid var(--field);border-radius:8px;background:#fff;font-size:14.5px;font-weight:400;line-height:1.7;color:var(--ink);resize:vertical}
+.rvEnd{display:flex;align-items:center;gap:12px}
+.rvEnd .adBtn:disabled{cursor:default}
+.rvMsg{font-size:13px;color:#2E6B4A}.rvMsg.bad{color:#8A2E1F}
+
 /* ---------------- responsive ---------------- */
 /* 1261–1366: tighter fixed columns so «المنتجات» / «التفاصيل» keep room beside a 248px sidebar */
 @media (max-width: 1366px){

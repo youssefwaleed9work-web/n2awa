@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { money } from "@/lib/st";
-import { DELIVERY_NOTE, PHONE_DISPLAY, orderStoreKey, waHref, type OrderSummary } from "@/lib/contact";
+import { DELIVERY_NOTE, EMAIL, mailHref, orderStoreKey, type OrderSummary } from "@/lib/contact";
 
 /**
  * «تم استلام طلبك» (globals.css, .oc*). The drawn tick is the entrance; nothing closes or navigates on its own.
@@ -18,7 +18,7 @@ export default function OrderConfirmed({ id, shortRef, initial }: { id: string; 
   }, [id, initial]);
 
   const ar = (n: number) => n.toLocaleString("ar-EG");
-  const wa = waHref(`أهلاً نقاوة، بخصوص طلبي رقم ${shortRef}`);
+  const mail = `${mailHref}?subject=${encodeURIComponent(`بخصوص طلبي رقم ${shortRef}`)}`;
 
   if (looked && !o) {
     return (
@@ -26,9 +26,9 @@ export default function OrderConfirmed({ id, shortRef, initial }: { id: string; 
         <div className="hdSpacer" />
         <div className="ocCard">
           <h1 className="ocH">مش لاقيين الطلب ده</h1>
-          <p className="ocP">لو لسه طالب، كلمنا على واتساب ومعاك رقم الطلب <b dir="ltr">{shortRef}</b> وهنراجعه معاك.</p>
+          <p className="ocP">لو لسه طالب، ابعتلنا إيميل ومعاه رقم الطلب <b dir="ltr">{shortRef}</b> وهنراجعه معاك.</p>
           <div className="ocCtas">
-            <a className="btn btn-gold" href={wa} target="_blank" rel="noopener noreferrer">كلمنا على واتساب</a>
+            <a className="btn btn-gold" href={mail} dir="ltr">{EMAIL}</a>
             <Link className="btn btn-ghost" href="/#products">تسوّق تاني</Link>
           </div>
         </div>
@@ -79,8 +79,8 @@ export default function OrderConfirmed({ id, shortRef, initial }: { id: string; 
             </section>
 
             <p className="ocWa">
-              عندك سؤال؟ كلمنا على واتساب{" "}
-              <a href={wa} target="_blank" rel="noopener noreferrer" dir="ltr">{PHONE_DISPLAY}</a>
+              عندك سؤال؟ ابعتلنا على{" "}
+              <a href={mail} dir="ltr">{EMAIL}</a>
             </p>
           </div>
         )}

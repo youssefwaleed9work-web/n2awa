@@ -2,7 +2,8 @@
 // (see lib/catalog.ts); this file is used when Firestore can't be read, and by scripts/seed-products.mjs.
 // NOTE: keep this file free of non-erasable TypeScript (enums etc.) — the seed script runs it with Node's type stripping.
 
-export type Size = { label: string; price: number };
+/** compareAtPrice: a real previous price, entered in /admin. null / absent = no discount shown anywhere. Never set one in code. */
+export type Size = { label: string; price: number; compareAtPrice?: number | null };
 export type Spec = { k: string; v: string };
 
 /** Shape of a document in the Firestore `products` collection. */
@@ -12,6 +13,8 @@ export type ProductDoc = {
   specsR: Spec[]; specsL: Spec[];
   cardImage: string; detailImage: string; // paths under /images/products
   sizes: Size[]; order: number; available: boolean;
+  /** Home «الأكثر مبيعاً» and the related strip. Set in /admin; absent on older docs. */
+  isBestSeller?: boolean; bestSellerOrder?: number | null;
 };
 
 /** What the site components use. */
@@ -20,7 +23,29 @@ export type Product = {
   img: string; cut: string; alt: string; cutAlt: string;
   short: string; lead: string; notes: string; sizes: Size[];
   specsR: Spec[]; specsL: Spec[];
+  isBestSeller?: boolean; bestSellerOrder?: number | null;
 };
+
+/** The size a card quotes: the cheapest one. */
+export const cheapest = (sizes: Size[]) => sizes.reduce((a, s) => (s.price < a.price ? s : a), sizes[0]);
+
+/** Whole-number discount of a size, from its two real prices; 0 when there is no (higher) previous price. */
+export function discountPct(s?: Size) {
+  if (!s?.compareAtPrice || s.compareAtPrice <= s.price) return 0;
+  return Math.round((1 - s.price / s.compareAtPrice) * 100);
+}
+
+const PICKS = 4;
+/** Home «الأكثر مبيعاً»: the flagged products by bestSellerOrder; fewer than four flagged → the first four by `order`.
+ *  `products` arrives sorted by `order` (lib/catalog.ts), and sort() is stable, so ties keep that order. */
+export function bestSellers(products: Product[]) {
+  const flagged = products.filter((p) => p.isBestSeller).sort((a, b) => (a.bestSellerOrder ?? Infinity) - (b.bestSellerOrder ?? Infinity));
+  return (flagged.length < PICKS ? products : flagged).slice(0, PICKS);
+}
+/** The product page's «كمّل طلبك»: best sellers first, then by `order`, never the product being viewed. */
+export function relatedTo(id: string, products: Product[]) {
+  return products.filter((p) => p.id !== id).sort((a, b) => Number(!!b.isBestSeller) - Number(!!a.isBestSeller)).slice(0, PICKS);
+}
 
 /**
  * Product photos are transparent cutouts (real alpha, no baked background): the same file works on any surface and needs
@@ -41,6 +66,7 @@ export function fromDoc(d: ProductDoc, index: number): Product {
     img: productPhoto(d.cardImage), cut: productPhoto(d.detailImage || d.cardImage), alt: d.nameAr, cutAlt: d.nameAr,
     short: d.short, lead: d.lead, notes: d.notes, sizes: d.sizes,
     specsR: d.specsR ?? [], specsL: d.specsL ?? [],
+    isBestSeller: d.isBestSeller === true, bestSellerOrder: d.bestSellerOrder ?? null,
   };
 }
 

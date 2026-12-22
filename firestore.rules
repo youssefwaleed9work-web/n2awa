@@ -11,6 +11,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false; // writes go through the Admin SDK only
     }
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow write: if false; // writes go through the Admin SDK only
+    }
     match /inquiries/{inquiryId} {
       allow create: if request.resource.data.keys().hasAll(['type','contactName','phone','orderDetails','createdAt']);
       allow read, update, delete: if false;

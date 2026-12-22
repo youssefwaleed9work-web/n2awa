@@ -16,7 +16,8 @@ export type AdminInquiry = {
   /** orderDetails: free text describing the order. Enquiries from before it existed have none: "" (shown as «—»). */
   id: string; createdAt: number; type: "bulk" | "corp"; contactName: string; phone: string; email: string; orderDetails: string;
 };
-export type NavCounts = { orders?: number; inquiries?: number; products?: number };
+export type AdminReview = { id: string; name: string; text: string; order: number; published: boolean };
+export type NavCounts = { orders?: number; inquiries?: number; products?: number; reviews?: number };
 
 const ms = (v: unknown) => (v as { toMillis?: () => number } | undefined)?.toMillis?.() ?? (typeof v === "number" ? v : 0);
 const s = (v: unknown) => (v == null ? "" : String(v));
@@ -53,12 +54,17 @@ export function toInquiry(d: DocumentSnapshot): AdminInquiry {
   };
 }
 
+export function toReview(d: DocumentSnapshot): AdminReview {
+  const x = d.data() ?? {};
+  return { id: d.id, name: s(x.name), text: s(x.text), order: n(x.order), published: x.published === true };
+}
+
 /** Sidebar badges for pages that don't load the lists themselves (cheap aggregate counts). */
 export async function navCounts(): Promise<NavCounts> {
   try {
     const db = adminDb();
-    const [o, i, p] = await Promise.all([db.collection("orders").count().get(), db.collection("inquiries").count().get(), db.collection("products").count().get()]);
-    return { orders: o.data().count, inquiries: i.data().count, products: p.data().count };
+    const [o, i, p, r] = await Promise.all(["orders", "inquiries", "products", "reviews"].map((c) => db.collection(c).count().get()));
+    return { orders: o.data().count, inquiries: i.data().count, products: p.data().count, reviews: r.data().count };
   } catch {
     return {};
   }

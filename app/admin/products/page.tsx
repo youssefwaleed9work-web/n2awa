@@ -35,7 +35,7 @@ export default async function AdminProducts() {
       {products.map((p, i) => <ProductEditor key={p.id} product={p} images={images} first={i === 0} last={i === products.length - 1} />)}
       <form action={createProduct} style={{ ...box, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "end" }}>
         <b style={{ width: "100%" }}>New product <span style={{ fontWeight: 400, color: "#666", fontSize: 13 }}>(created hidden — edit, add sizes, then tick “available”)</span></b>
-        <label>id (latin, a-z 0-9 -)<br /><input name="id" required pattern="[a-z0-9-]+" style={{ padding: 6 }} /></label>
+        <label>id (latin, a-z 0-9 -)<br /><input name="id" required pattern="[a-z0-9\-]+" style={{ padding: 6 }} /></label>
         <label>الاسم العربي<br /><input name="nameAr" required style={{ padding: 6 }} /></label>
         <label>Latin name<br /><input name="nameLatin" required dir="ltr" style={{ padding: 6 }} /></label>
         <button style={{ padding: "8px 14px", cursor: "pointer" }}>Add</button>

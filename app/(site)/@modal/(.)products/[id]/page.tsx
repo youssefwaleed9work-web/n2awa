@@ -12,5 +12,5 @@ export async function generateStaticParams() {
 export default async function ProductOverlay({ params }: { params: Promise<{ id: string }> }) {
   const p = await getProduct((await params).id);
   if (!p) notFound();
-  return <ProductDetail product={p} mode="overlay" />;
+  return <ProductDetail key={p.id} product={p} mode="overlay" />;
 }

@@ -432,6 +432,7 @@ export default function Dashboard({ email }: { email: string }) {
   const [orders, setOrders] = useState<AdminOrder[] | null>(null);
   const [inqs, setInqs] = useState<AdminInquiry[] | null>(null);
   const [productCount, setProductCount] = useState<number | undefined>();
+  const [reviewCount, setReviewCount] = useState<number | undefined>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
@@ -441,7 +442,7 @@ export default function Dashboard({ email }: { email: string }) {
     const r = await loadDashboard().catch((e: unknown) => ({ ok: false as const, error: e instanceof Error ? e.message : "" }));
     if (r.ok) {
       const newest = <T extends { createdAt: number }>(a: T[]) => [...a].sort((x, y) => y.createdAt - x.createdAt);
-      setOrders(newest(r.orders)); setInqs(newest(r.inquiries)); setProductCount(r.productCount);
+      setOrders(newest(r.orders)); setInqs(newest(r.inquiries)); setProductCount(r.productCount); setReviewCount(r.reviewCount);
     } else setError(r.error);
     setNow(Date.now());
     setLoading(false);
@@ -455,7 +456,7 @@ export default function Dashboard({ email }: { email: string }) {
   }, [load]);
 
   const select = (s: Section) => {
-    if (s === "products") return;
+    if (s === "products" || s === "reviews") return;
     setTabState(s);
     window.history.replaceState(null, "", s === "orders" ? "/admin" : "/admin?tab=enquiries");
   };
@@ -466,7 +467,7 @@ export default function Dashboard({ email }: { email: string }) {
   const failed = !!error && !orders;
   return (
     <div className="adApp">
-      <AdminNav active={tab} email={email} onSelect={select} counts={{ orders: orders?.length, inquiries: inqs?.length, products: productCount }} />
+      <AdminNav active={tab} email={email} onSelect={select} counts={{ orders: orders?.length, inquiries: inqs?.length, products: productCount, reviews: reviewCount }} />
       <main className="adMain dash">
         {error && (
           <div className="adError" role="alert">

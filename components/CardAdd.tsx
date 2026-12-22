@@ -6,16 +6,17 @@ import { useShop } from "@/components/ShopProvider";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useModal } from "@/lib/useModal";
 import { XIcon } from "@/components/CartBits";
+import { Was } from "@/components/Price";
 import type { Product } from "@/lib/products";
 
 const ADDED_MS = 1600;
 
 /**
- * «أضف للسلة» on a /products grid card. One size: adds it at quantity 1 straight away. More than one: opens the size picker.
+ * «أضف للسلة» on a product card (the /products grid, the home best sellers, the product page related strip). One size: adds it at quantity 1 straight away. More than one: opens the size picker.
  * Either way the cart drawer then opens over the page (ShopProvider.addPicks); the label still reads «اتضاف للسلة ✓» for a
  * moment so the button itself confirms it was this one.
  */
-export default function CardAdd({ p }: { p: Product }) {
+export default function CardAdd({ p, className = "btn btn-gold pAdd" }: { p: Product; className?: string }) {
   const { addPicks } = useShop();
   const [picking, setPicking] = useState(false);
   const [added, setAdded] = useState(false);
@@ -31,7 +32,7 @@ export default function CardAdd({ p }: { p: Product }) {
 
   return (
     <>
-      <button type="button" className="btn btn-gold pAdd" onClick={onClick} disabled={!p.sizes.length} aria-haspopup={p.sizes.length > 1 ? "dialog" : undefined}>
+      <button type="button" className={className} onClick={onClick} disabled={!p.sizes.length} aria-haspopup={p.sizes.length > 1 ? "dialog" : undefined}>
         <span aria-live="polite">{added ? "اتضاف للسلة ✓" : "أضف للسلة"}</span>
       </button>
       {picking && createPortal(
@@ -86,7 +87,7 @@ function SizePicker({ p, onClose, onAdd }: { p: Product; onClose: () => void; on
             >
               <span className="szpDot" aria-hidden="true" />
               <span className="nm">{s.label}</span>
-              <span className="pr">{money(s.price)}</span>
+              <span className="pr"><Was s={s} />{money(s.price)}</span>
             </button>
           ))}
         </div>
