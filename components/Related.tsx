@@ -10,7 +10,7 @@ import { cheapest, relatedTo } from "@/lib/products";
 import { money } from "@/lib/st";
 
 /**
- * «كمّل طلبك» at the end of the product page's ivory panel (globals.css, .rel*): the free-shipping line, then four other
+ * «منتجات ذات صلة» at the end of the product page's ivory panel (globals.css, .rel*): the free-shipping line, then four other
  * products. «أضف للسلة» is the grid's own button (CardAdd), so nothing navigates and the page underneath stays as it is.
  * `replace`: opened from an overlay, another product takes the overlay's place in the history, so × still goes back to the
  * page the first one was opened from.
@@ -23,7 +23,7 @@ export default function Related({ id, replace, style }: { id: string; replace: b
     <div className="rel pdxIn" style={style}>
       <ShipNudge subtotal={cartTotal} always />
       <section className="relSec" aria-labelledby={"rel-" + id}>
-        <h2 id={"rel-" + id} className="relH">كمّل طلبك</h2>
+        <h2 id={"rel-" + id} className="relH">منتجات ذات صلة</h2>
         <ul className="relRow">
           {items.map((p) => {
             const s = cheapest(p.sizes);

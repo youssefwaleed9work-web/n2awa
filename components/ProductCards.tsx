@@ -40,7 +40,7 @@ function PriceLine({ p }: { p: Product }) {
  *  pushed to the bottom, so all cells are the same height and the buttons line up across a row.
  *  The card is the "see details" affordance: the image and the two names link to /products/[id]. The only button is
  *  «أضف للسلة». The image link is a duplicate of the names link, so it is kept out of the tab order and the a11y tree. */
-function Tile({ p }: { p: Product }) {
+function Tile({ p, onIvory }: { p: Product; onIvory?: boolean }) {
   return (
     <article className="pCell">
       <SaleBadge s={cheapest(p.sizes)} />
@@ -54,17 +54,17 @@ function Tile({ p }: { p: Product }) {
         </Link>
         <p className="pDesc">{p.short}</p>
         <PriceLine p={p} />
-        <CardAdd p={p} />
+        <CardAdd p={p} className={onIvory ? "btn btn-green pAdd" : undefined} />
       </div>
     </article>
   );
 }
 
-/** `four`: 4 per row on desktop, 2 below (home best sellers); otherwise 3 / 2 / 2. */
+/** `four`: 4 per row on desktop, 2 below, on ivory (home best sellers); otherwise 3 / 2 / 2. */
 export function ProductsGrid({ products, four }: { products: Product[]; four?: boolean }) {
   return (
     <div className="pGridWrap" data-pauseoff="">
-      <div className={"pGrid" + (four ? " four" : "")}>{products.map((p) => <Tile key={p.id} p={p} />)}</div>
+      <div className={"pGrid" + (four ? " four" : "")}>{products.map((p) => <Tile key={p.id} p={p} onIvory={four} />)}</div>
     </div>
   );
 }

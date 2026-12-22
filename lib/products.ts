@@ -42,7 +42,7 @@ export function bestSellers(products: Product[]) {
   const flagged = products.filter((p) => p.isBestSeller).sort((a, b) => (a.bestSellerOrder ?? Infinity) - (b.bestSellerOrder ?? Infinity));
   return (flagged.length < PICKS ? products : flagged).slice(0, PICKS);
 }
-/** The product page's «كمّل طلبك»: best sellers first, then by `order`, never the product being viewed. */
+/** The product page's «منتجات ذات صلة»: best sellers first, then by `order`, never the product being viewed. */
 export function relatedTo(id: string, products: Product[]) {
   return products.filter((p) => p.id !== id).sort((a, b) => Number(!!b.isBestSeller) - Number(!!a.isBestSeller)).slice(0, PICKS);
 }
