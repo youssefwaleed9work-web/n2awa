@@ -6,7 +6,7 @@ import { money } from "@/lib/st";
 import { useScrollLock } from "@/lib/scrollLock";
 import { useShop } from "@/components/ShopProvider";
 import Related from "@/components/Related";
-import { Was } from "@/components/Price";
+import { SaleBadge, Was } from "@/components/Price";
 import { detailImage } from "@/lib/cardImage";
 import { SHIPPING, FREE_SHIPPING_FROM, type Product } from "@/lib/products";
 
@@ -151,7 +151,7 @@ export default function ProductDetail({ product: cur, mode }: { product: Product
                 const q = picks[i] ?? 0;
                 return (
                   <li key={s.label + i} className={"pdxSize pdxIn" + (q > 0 ? " on" : "")} style={slot(sSizes, i)} onClick={(e) => { if (!(e.target as Element).closest("button") && !q) step(i, 1); }}>
-                    <span className="nm">{s.label}</span>
+                    <span className="nm">{s.label}<SaleBadge s={s} inline /></span>
                     <span className="pr"><Was s={s} />{money(s.price)}</span>
                     <span className="pdxStep">
                       <button type="button" onClick={() => step(i, -1)} aria-label={"أقل " + s.label}>–</button>

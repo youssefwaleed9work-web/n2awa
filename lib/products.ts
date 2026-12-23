@@ -2,7 +2,8 @@
 // (see lib/catalog.ts); this file is used when Firestore can't be read, and by scripts/seed-products.mjs.
 // NOTE: keep this file free of non-erasable TypeScript (enums etc.) — the seed script runs it with Node's type stripping.
 
-/** compareAtPrice: a real previous price, entered in /admin. null / absent = no discount shown anywhere. Never set one in code. */
+/** compareAtPrice: the price before the discount. Data only: edited in /admin, first filled by scripts/backfill-compare-at.mjs.
+ *  null / absent = no discount shown anywhere. Never set or default one in code. */
 export type Size = { label: string; price: number; compareAtPrice?: number | null };
 export type Spec = { k: string; v: string };
 
@@ -153,3 +154,5 @@ export const FALLBACK_PRODUCTS: Product[] = [
 
 export const SHIPPING = 60;
 export const FREE_SHIPPING_FROM = 1000;
+/** Said by the announcement bar and the first-visit popup. */
+export const FREE_SHIPPING_LINE = `الشحن مجاني للطلبات فوق ${FREE_SHIPPING_FROM.toLocaleString("ar-EG", { useGrouping: false })} ج.م`;

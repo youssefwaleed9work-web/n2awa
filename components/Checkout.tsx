@@ -136,7 +136,7 @@ export default function CheckoutView() {
               <div className="coGrid">
                 <Field id="co-gov" label="المحافظة" req>
                   <select id="co-gov" className="fld" name="address-level1" autoComplete="address-level1" value={form.governorate} onChange={(e) => setForm({ governorate: e.target.value })}>
-                    <option>القاهرة</option><option>الجيزة</option><option>الإسكندرية</option><option>محافظة تانية</option>
+                    <option>القاهرة</option><option>الجيزة</option>
                   </select>
                 </Field>
                 <Field id="co-area" label="المنطقة">

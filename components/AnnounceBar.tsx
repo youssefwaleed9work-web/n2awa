@@ -1,6 +1,6 @@
 "use client";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { FREE_SHIPPING_FROM } from "@/lib/products";
+import { FREE_SHIPPING_LINE } from "@/lib/products";
 import { ANNC_KEY as KEY } from "@/lib/announce";
 
 /**
@@ -14,20 +14,18 @@ import { ANNC_KEY as KEY } from "@/lib/announce";
  * just means the bar stays.
  */
 
-/** Sets per half: one half (~900px a set) must stay wider than the widest screen. The CSS duration scales with it. */
-const SETS_PER_HALF = 6;
+/** Sets per half: one half (~555px a set) must stay wider than the widest screen. The CSS duration scales with it; the seconds
+ *  per set there (.anncTrack) are the set's width at ~83px/s, so changing the messages means re-timing it. */
+const SETS_PER_HALF = 9;
 
 const Ico = ({ children }: { children: ReactNode }) => (
   <svg className="anncIco" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 const TRUCK = <Ico><path d="M2.5 6.5h11v9h-11z" /><path d="M13.5 9.5h4l3 3.2v2.8h-7" /><circle cx="6.5" cy="17" r="1.7" /><circle cx="17" cy="17" r="1.7" /></Ico>;
-const PIN = <Ico><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></Ico>;
 const SPARK = <Ico><path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z" /></Ico>;
 
-const freeFrom = FREE_SHIPPING_FROM.toLocaleString("ar-EG", { useGrouping: false });
 const MESSAGES: [ReactNode, string][] = [
-  [TRUCK, `الشحن مجاني للطلبات فوق ${freeFrom} ج.م`],
-  [PIN, "بنشحن لكل محافظات مصر"],
+  [TRUCK, FREE_SHIPPING_LINE],
   [SPARK, "بلح موسم ٢٠٢٦ — مفروز قبل ما يتعبّى"],
 ];
 

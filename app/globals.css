@@ -59,7 +59,7 @@ input::placeholder{color:#7F8C84}
    that floats. Darker on green surfaces, lighter on ivory. */
 .pCell .bob,.pdxImg{filter:drop-shadow(0 18px 24px rgba(20,35,25,.28))}
 .pcCard img{filter:drop-shadow(0 18px 26px rgba(60,45,25,.18))}
-.lnImg{filter:drop-shadow(0 6px 8px rgba(10,20,14,.35))}
+.lnImg,.promoImg{filter:drop-shadow(0 6px 8px rgba(10,20,14,.35))}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-18px) rotate(2deg)}}
 .bob{animation:bob 7s ease-in-out infinite}
 @keyframes rise{from{opacity:0;transform:translateY(90px) rotate(-6deg) scale(.92)}to{opacity:1;transform:none}}
@@ -160,7 +160,8 @@ input::placeholder{color:#7F8C84}
 @keyframes heroIn{from{opacity:0;transform:scale(.55) rotate(-24deg)}to{opacity:1;transform:none}}
 @keyframes sideR{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
 @keyframes sideL{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){*,*::before{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion: reduce){*,*::before{animation:none!important;transition:none!important}
+  .intro{display:none!important}} /* only its animation takes it off the screen */
 
 /* ---- additions for the Next.js port (not in the reference) ---- */
 html{scroll-behavior:auto;direction:ltr}
@@ -598,8 +599,8 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .bs .pDesc{color:#4F5C54}
 .bs .pPrice{color:#4F5C54;border-color:rgba(31,59,45,.14)}
 .bs .pPrice b{color:#1F3B2D}
-.bs .was{color:#6A6F68}
-.bs .saleTag{background:#F3D9D1}
+.bs .pCell .was{color:#6A6F68}
+.bs .pCell .saleTag{background:#F3D9D1}
 .bs .pNames:focus-visible,.bs .btn:focus-visible{outline-color:#9C7A40}
 @media (hover:hover){.bs .pCell:hover{background:rgba(31,59,45,.03)}.bs .pNames:hover .pName{color:#7A6134}}
 .bsIn{max-width:1280px;margin:0 auto;padding:clamp(60px,7vw,104px) clamp(20px,4vw,64px) clamp(52px,6vw,88px);display:flex;flex-direction:column;align-items:center;gap:clamp(30px,4vw,52px)}
@@ -613,9 +614,15 @@ html.opening:has(.pdx)::after{animation-play-state:paused}
 .bsAll:focus-visible{outline:2px solid #9C7A40;outline-offset:4px}
 
 /* ---- discounts: only when /admin holds a real, higher previous price (components/Price.tsx) ---- */
-.was{margin-inline-end:8px;font:400 14px 'IBM Plex Sans Arabic',sans-serif;color:#8A8F88;text-decoration:line-through}
+.was{margin-inline-end:8px;font:400 14px 'IBM Plex Sans Arabic',sans-serif;color:#6A6F68;text-decoration:line-through}
 .pCell,.relCard{position:relative}
-.saleTag{position:absolute;top:14px;right:14px;z-index:1;padding:4px 8px;border-radius:2px;background:#F8E9E4;color:#8A2E1F;font-size:13px;font-weight:600;line-height:1.2}
+.saleTag{position:absolute;top:14px;right:14px;z-index:1;padding:4px 8px;border-radius:2px;background:#F3D9D1;color:#8A2E1F;font-size:13px;font-weight:600;line-height:1.2}
+/* the colours above are for ivory; on the green /products grid: */
+.pCell .was{color:#A9B5AD}
+.pCell .saleTag{background:#F8E9E4}
+/* after a size's name on the product page; it wraps under the name when the row is narrow */
+.pdxSize .nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.saleTag.inline{position:static;padding:3px 6px;font-size:12px;white-space:nowrap}
 
 /* ---- home: «آراء عملائنا» (components/home/Reviews.tsx, ReviewsCarousel.tsx) ----
    A draggable scroll-snap row. --fade: the width of the fades, and the inset that rests the first / last card clear of them. */
@@ -757,7 +764,7 @@ html.anncOff{--anncH:0px}
   font:500 13.5px/1 'IBM Plex Sans Arabic',sans-serif}
 html.anncOff .annc{display:none}
 .anncView{height:100%;overflow:hidden;display:flex;align-items:center;direction:ltr}
-.anncTrack{display:flex;flex:none;width:max-content;will-change:transform;animation:anncRun calc(var(--anncSets,4) * 9.5s) linear infinite}
+.anncTrack{display:flex;flex:none;width:max-content;will-change:transform;animation:anncRun calc(var(--anncSets,9) * 6.71s) linear infinite}
 .annc:hover .anncTrack{animation-play-state:paused}
 @keyframes anncRun{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
 .anncHalf{display:flex;flex:none;align-items:center;direction:rtl}
@@ -859,3 +866,35 @@ html.anncOff .annc{display:none}
 .pgHead + .ordSec .qForm:first-child{margin-top:0}
 /* phones: two 100px fades would leave under half the screen readable */
 @media (max-width:699px){.rvStage{--fade:28px}.rvTrack{gap:16px}}
+
+/* ---- home: first-visit Ramadan popup (components/home/RamadanPopup.tsx): centred card, bottom sheet on phones ----
+   The scrim fades in, the card follows; closing plays both back in 180ms (CLOSE_MS in the component). */
+.promo{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;direction:rtl;font-family:'IBM Plex Sans Arabic',sans-serif}
+.promoScrim{position:absolute;inset:0;background:rgba(10,20,15,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);cursor:pointer;animation:dIn .2s ease-out both}
+.promoCard{position:relative;box-sizing:border-box;width:100%;max-width:420px;max-height:calc(100dvh - 48px);overflow-y:auto;
+  display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 36px 28px;
+  background:#0E1C15;color:#F5F0E6;border:1px solid rgba(212,185,138,.45);border-radius:2px;box-shadow:0 30px 80px -30px rgba(0,0,0,.7);outline:none;
+  animation:promoIn .32s .12s cubic-bezier(.2,.7,.2,1) both}
+@keyframes promoIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes promoOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px) scale(.96)}}
+.promo.closing{pointer-events:none}
+.promo.closing .promoScrim{animation:pdxFadeOut .18s ease-in both}
+.promo.closing .promoCard{animation:promoOut .18s ease-in both}
+.promoX{position:absolute;top:10px;left:10px;width:44px;height:44px;padding:0;border:0;background:none;color:#C9D2CB;display:grid;place-items:center;cursor:pointer;transition:color .3s ease}
+.promoX:hover{color:#F5F0E6}
+.promoX:focus-visible{outline:2px solid #D4B98A;outline-offset:-4px}
+.promoImg{width:120px;height:120px;object-fit:contain;display:block;margin:-6px 0 2px}
+.promoH{margin:8px 0 0;font-family:Amiri,serif;font-weight:700;font-size:30px;line-height:1.35;color:#F5F0E6}
+.promoP{margin:8px 0 22px;max-width:300px;text-wrap:balance;font-size:15px;line-height:1.85;color:#C9D2CB}
+.promoGo{width:100%;box-sizing:border-box}
+.promoShip{margin-top:14px;font-size:13px;line-height:1.6;color:#A9B5AD}
+@media (max-width:699px){
+  .promo{align-items:flex-end;padding:0}
+  .promoCard{max-width:none;max-height:88dvh;border-width:1px 0 0;padding:24px 24px calc(22px + env(safe-area-inset-bottom));transform-origin:50% 100%}
+  .promoH{font-size:24px}
+}
+/* reduced motion: a plain fade, no movement (!important: beats the global animation:none rule) */
+@media (prefers-reduced-motion: reduce){
+  .promo .promoScrim,.promo .promoCard{animation:dIn .2s ease both!important}
+  .promo.closing .promoScrim,.promo.closing .promoCard{animation:pdxFadeOut .18s ease both!important}
+}

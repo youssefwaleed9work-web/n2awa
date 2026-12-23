@@ -7,9 +7,9 @@ export function Was({ s }: { s?: Size }) {
   return <s className="was"><span className="qSr">كان </span>{money(s!.compareAtPrice!)}</s>;
 }
 
-/** «−١٢٪», in the card's top corner; worked out from the same two prices the card shows. */
-export function SaleBadge({ s }: { s?: Size }) {
+/** «−١٢٪», worked out from the same two prices shown with it. In the card's top corner; `inline`: after a size's name. */
+export function SaleBadge({ s, inline }: { s?: Size; inline?: boolean }) {
   const pct = discountPct(s);
   if (!pct) return null;
-  return <span className="saleTag" aria-label={`خصم ${pct.toLocaleString("ar-EG")}٪`}>−{pct.toLocaleString("ar-EG")}٪</span>;
+  return <span className={"saleTag" + (inline ? " inline" : "")} aria-label={`خصم ${pct.toLocaleString("ar-EG")}٪`}>−{pct.toLocaleString("ar-EG")}٪</span>;
 }

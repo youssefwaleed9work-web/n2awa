@@ -3,6 +3,7 @@ import Products from "@/components/home/Products";
 import BestSellers from "@/components/home/BestSellers";
 import Reviews from "@/components/home/Reviews";
 import OrderForm from "@/components/home/OrderForm";
+import RamadanPopup from "@/components/home/RamadanPopup";
 import JsonLd from "@/components/JsonLd";
 import { pageMeta, websiteLd } from "@/lib/seo";
 
@@ -22,6 +23,7 @@ export default function Home() {
       <BestSellers />
       <Reviews />
       <OrderForm />
+      <RamadanPopup />
     </>
   );
 }
